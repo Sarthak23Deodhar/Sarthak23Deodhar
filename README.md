@@ -17,4 +17,4 @@ Hi, I'm Sarthak. I study computer science at MIT-WPU and I'm mostly into offensi
 - [os-workbench](https://github.com/Sarthak23Deodhar/os-workbench) – CPU scheduling and page-replacement simulator that runs in the browser ([demo](https://sarthak23deodhar.github.io/os-workbench/)).
 - [traffic-signal-control](https://github.com/Sarthak23Deodhar/traffic-signal-control) – RL environment for a messy Indian intersection. OpenEnv hackathon.
 
-[LinkedIn](https://linkedin.com/in/sarthak-deodhar) · sarthakdeodhar23@gmail.com
+[Portfolio](https://sarthakdeodhar.in) · [LinkedIn](https://linkedin.com/in/sarthak-deodhar) · [HackerRank](https://hackerrank.com/profile/sarthakdeodhar23) · ping@sarthakdeodhar.in
