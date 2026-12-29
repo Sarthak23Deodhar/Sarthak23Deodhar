@@ -7,6 +7,12 @@
 </p>
 
 <p align="center">
+  <a href="https://sarthakdeodhar.in/.well-known/security.txt">
+    <img src="assets/security-posture.svg" width="100%" alt="Live Domain Security Posture Audit & Active Ops" />
+  </a>
+</p>
+
+<p align="center">
   <img src="assets/recon-pipeline.svg" width="100%" alt="Passive-First Recon Pipeline — DeepCytes Cyber Labs UK" />
 </p>
 
@@ -43,7 +49,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/tech-arsenal.svg" width="100%" alt="Mastered Tools, Frameworks & Engineering Stack" />
+  <img src="assets/tech-arsenal.svg" width="100%" alt="Mastered Tools, Frameworks & Credentials" />
 </p>
 
 <p align="center">

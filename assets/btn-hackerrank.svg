@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="172" height="46" viewBox="0 0 172 46" role="img" aria-label="HACKERRANK">
   <rect width="172" height="46" rx="8" fill="#080D17" stroke="#1D2D45" stroke-width="1.2"/>
-  <rect x="0" y="0" width="172" height="2.2" rx="1.1" fill="#39D353" opacity="0.85"/>
+  <rect x="0" y="0" width="172" height="2.2" rx="1.1" fill="#39D353" opacity="0.88"/>
   <circle cx="15" cy="18" r="2.8" fill="#39D353"/>
   <text x="25" y="21.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#F0F6FC" letter-spacing="0.6">HACKERRANK</text>
   <text x="160" y="21.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="700" fill="#39D353" text-anchor="end">↗</text>

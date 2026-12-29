@@ -14,17 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout profile repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: Regenerate live telemetry SVGs
+      - name: Regenerate live telemetry & security audit SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/generate_profile.py
+
+      - name: Validate generated SVGs and README references
+        run: python scripts/verify_profile.py
 
       - name: Commit and push updated SVGs if changed
         run: |
@@ -34,6 +37,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No telemetry changes to commit."
           else
-            git commit -m "chore(telemetry): auto-sync live GitHub profile metrics"
+            git commit -m "chore(telemetry): auto-sync live GitHub metrics & security audit"
             git push
           fi

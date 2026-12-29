@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="34" viewBox="0 0 900 34" role="img" aria-label="DEPLOYED SYSTEMS &amp; SECURITY BUILDS">
   <defs>
     <linearGradient id="dg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#FF3358" stop-opacity="0.8"/>
+      <stop offset="0%" stop-color="#FF3358" stop-opacity="0.82"/>
       <stop offset="45%" stop-color="#1D2C44" stop-opacity="0.7"/>
       <stop offset="100%" stop-color="#0D1117" stop-opacity="0"/>
     </linearGradient>

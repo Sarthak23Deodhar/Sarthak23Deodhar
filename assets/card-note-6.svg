@@ -4,5 +4,5 @@
   <text x="16" y="21" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.5" font-weight="700" fill="#22D3EE" letter-spacing="1.1">NOTE 06  ·  JUL 2026</text>
   <text x="424" y="21" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.5" fill="#647892" text-anchor="end">READ WRITEUP <tspan fill="#22D3EE">↗</tspan></text>
   <text x="16" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#E6EEF8">Web App Security Testing SOP (OWASP &amp; MITRE)</text>
-  <text x="16" y="59" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8EA3BF">Pre-engagement to reporting aligned with PTES &amp; ATT&amp;CK</text>
+  <text x="16" y="59" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.4" fill="#8EA3BF">Pre-engagement to reporting aligned with PTES &amp; ATT&amp;CK</text>
 </svg>
