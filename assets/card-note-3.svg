@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="74" viewBox="0 0 440 74" role="img" aria-label="Why XOR Isn&#x27;t Enough: Upgrading Project Ghost">
+  <rect width="440" height="74" rx="9" fill="#080D17" stroke="#1A273C" stroke-width="1.2"/>
+  <rect x="0" y="12" width="3" height="50" rx="1.5" fill="#A78BFA"/>
+  <text x="16" y="21" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.5" font-weight="700" fill="#A78BFA" letter-spacing="1.1">NOTE 03  ·  DEC 2026</text>
+  <text x="424" y="21" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.5" fill="#647892" text-anchor="end">READ WRITEUP <tspan fill="#A78BFA">↗</tspan></text>
+  <text x="16" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="600" fill="#E6EEF8">Why XOR Isn&#x27;t Enough: Upgrading Project Ghost</text>
+  <text x="16" y="59" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8EA3BF">Migrating PNG steganography to AES-256-GCM + scrypt</text>
+</svg>

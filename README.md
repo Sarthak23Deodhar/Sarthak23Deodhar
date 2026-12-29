@@ -1,20 +1,82 @@
-```text
-$ whoami
-sarthak deodhar · cse @ mit-wpu, pune · offensive security & networks
-```
+<!-- SARTHAK DEODHAR // CYBERSECURITY LIVING IDENTITY PROFILE -->
 
-Hi, I'm Sarthak. I study computer science at MIT-WPU and I'm mostly into offensive security and how networks actually behave. This summer I did a red team fellowship with DeepCytes Cyber Labs: passive recon, attack-surface mapping, and writing up what I found.
+<p align="center">
+  <a href="https://sarthakdeodhar.in">
+    <img src="assets/hero-identity.svg" width="100%" alt="Sarthak Deodhar — Living Identity HUD" />
+  </a>
+</p>
 
-**Right now**
-- practising web app pentesting on labs (DVWA, TryHackMe), not real targets
-- building a call-answering assistant that runs on local LLMs
+<p align="center">
+  <img src="assets/recon-pipeline.svg" width="100%" alt="Passive-First Recon Pipeline — DeepCytes Cyber Labs UK" />
+</p>
 
-**Things I've built**
-- [VanillaWarp](https://github.com/Sarthak23Deodhar/VanillaWarp-Peer2PeerFileTransfer) – browser-to-browser file transfer over WebRTC, end-to-end encrypted, with a small Java signalling server.
-- [Project Ghost](https://github.com/Sarthak23Deodhar/Project-Ghost) – hides encrypted messages inside PNG images.
-- [Project Citadel](https://github.com/Sarthak23Deodhar/Project-Citadel) – disaster-response web app with an in-browser offline triage fallback. Google Solution Challenge 2026.
-- [Algorithmic Debugging Coach](https://github.com/Sarthak23Deodhar/Algorithmic-Debugging-Efficiency-Coach) – services that flag bugs and complexity problems in code. IBM hackathon.
-- [os-workbench](https://github.com/Sarthak23Deodhar/os-workbench) – CPU scheduling and page-replacement simulator that runs in the browser ([demo](https://sarthak23deodhar.github.io/os-workbench/)).
-- [traffic-signal-control](https://github.com/Sarthak23Deodhar/traffic-signal-control) – RL environment for a messy Indian intersection. OpenEnv hackathon.
+<p align="center">
+  <img src="assets/metrics-telemetry.svg" width="100%" alt="Live GitHub Metrics, 3D Isometric Calendar & Coding Habits" />
+</p>
 
-[Portfolio](https://sarthakdeodhar.in) · [LinkedIn](https://linkedin.com/in/sarthak-deodhar) · [HackerRank](https://hackerrank.com/profile/sarthakdeodhar23) · ping@sarthakdeodhar.in
+<p align="center">
+  <img src="assets/divider-ops.svg" width="100%" alt="01 // Deployed Systems & Security Builds" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sarthak23Deodhar/VanillaWarp-Peer2PeerFileTransfer"><img src="assets/card-vanillawarp.svg" width="49%" alt="VanillaWarp — Zero-Trust P2P File Transfer" /></a>
+  <a href="https://github.com/Sarthak23Deodhar/Project-Ghost"><img src="assets/card-ghost.svg" width="49%" alt="Project Ghost — AES-256-GCM PNG Steganography" /></a>
+</p>
+
+<p align="center">
+  <a href="https://sarthakdeodhar.in"><img src="assets/card-dotcalm.svg" width="49%" alt="DOTCALM — Self-Hosted Cloud Behind Cloudflare Tunnel" /></a>
+  <a href="https://github.com/Sarthak23Deodhar/Project-Citadel"><img src="assets/card-citadel.svg" width="49%" alt="Project Citadel — Offline-First Disaster Response" /></a>
+</p>
+
+<p align="center">
+  <a href="https://sarthak23deodhar.github.io/os-workbench/"><img src="assets/card-osworkbench.svg" width="49%" alt="OS Lab Workbench — Interactive Browser OS Simulator" /></a>
+  <a href="https://github.com/Sarthak23Deodhar/traffic-signal-control"><img src="assets/card-traffic.svg" width="49%" alt="Indian Traffic Signal Control — OpenEnv RL Environment" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sarthak23Deodhar/Algorithmic-Debugging-Efficiency-Coach"><img src="assets/card-algo.svg" width="49%" alt="Algorithmic Debugging & Efficiency Coach" /></a>
+  <a href="https://github.com/Sarthak23Deodhar/Document-Intelligence-System"><img src="assets/card-docintel.svg" width="49%" alt="Document Intelligence System — Offline Privacy AI" /></a>
+</p>
+
+<p align="center">
+  <img src="assets/divider-arsenal.svg" width="100%" alt="02 // Cyber Arsenal & Capabilities" />
+</p>
+
+<p align="center">
+  <img src="assets/tech-arsenal.svg" width="100%" alt="Mastered Tools, Frameworks & Engineering Stack" />
+</p>
+
+<p align="center">
+  <img src="assets/divider-notes.svg" width="100%" alt="03 // Field Notes & Security Writeups" />
+</p>
+
+<p align="center">
+  <a href="https://sarthakdeodhar.in/blog/hardening-sarthakdeodhar-in-cloudflare-workers"><img src="assets/card-note-1.svg" width="49%" alt="Hardening sarthakdeodhar.in on Cloudflare Workers" /></a>
+  <a href="https://sarthakdeodhar.in/blog/aviation-airport-systems-security"><img src="assets/card-note-2.svg" width="49%" alt="Securing Airport & Aviation Ground Systems" /></a>
+</p>
+
+<p align="center">
+  <a href="https://sarthakdeodhar.in/blog/upgrading-project-ghost-aes-gcm-scrypt"><img src="assets/card-note-3.svg" width="49%" alt="Upgrading Project Ghost to AES-256-GCM + scrypt" /></a>
+  <a href="https://sarthakdeodhar.in/blog/hardening-dotcalm-self-hosted-cloud"><img src="assets/card-note-4.svg" width="49%" alt="Defense-in-Depth Behind Cloudflare Tunnels" /></a>
+</p>
+
+<p align="center">
+  <a href="https://sarthakdeodhar.in/blog/passive-recon-attack-surface-mapping"><img src="assets/card-note-5.svg" width="49%" alt="Passive Recon Without Tripping Rate Limits" /></a>
+  <a href="https://sarthakdeodhar.in/blog/web-app-security-testing-sop"><img src="assets/card-note-6.svg" width="49%" alt="Web App Security Testing SOP (OWASP & MITRE)" /></a>
+</p>
+
+<p align="center">
+  <img src="assets/divider-comms.svg" width="100%" alt="04 // Direct Comms & Discovery Channels" />
+</p>
+
+<p align="center">
+  <a href="https://sarthakdeodhar.in"><img src="assets/btn-portfolio.svg" width="19.3%" alt="Portfolio" /></a>
+  <a href="https://linkedin.com/in/sarthak-deodhar"><img src="assets/btn-linkedin.svg" width="19.3%" alt="LinkedIn" /></a>
+  <a href="https://hackerrank.com/profile/sarthakdeodhar23"><img src="assets/btn-hackerrank.svg" width="19.3%" alt="HackerRank" /></a>
+  <a href="https://sarthakdeodhar.in/.well-known/security.txt"><img src="assets/btn-security.svg" width="19.3%" alt="Security.txt" /></a>
+  <a href="mailto:ping@sarthakdeodhar.in"><img src="assets/btn-email.svg" width="19.3%" alt="Email ping@sarthakdeodhar.in" /></a>
+</p>
+
+<p align="center">
+  <img src="assets/footer-signal.svg" width="100%" alt="Clear Skies & Clean Logs — Authorized Scope Only" />
+</p>

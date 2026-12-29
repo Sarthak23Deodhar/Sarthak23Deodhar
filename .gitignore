@@ -1,0 +1,4 @@
+scripts/_cache_stats.json
+scripts/_avatar_tmp.jpg
+__pycache__/
+*.pyc
