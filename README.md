@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-  <a href="https://sarthakdeodhar.in"><img src="assets/card-dotcalm.svg" width="49%" alt="DOTCALM — Self-Hosted Cloud Behind Cloudflare Tunnel" /></a>
+  <a href="https://sarthakdeodhar.in/work/dotcalm-cloud-storage"><img src="assets/card-dotcalm.svg" width="49%" alt="DOTCALM — Self-Hosted Cloud Behind Cloudflare Tunnel" /></a>
   <a href="https://github.com/Sarthak23Deodhar/Project-Citadel"><img src="assets/card-citadel.svg" width="49%" alt="Project Citadel — Offline-First Disaster Response" /></a>
 </p>
 
