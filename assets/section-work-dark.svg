@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="36" viewBox="0 0 900 36" role="img" aria-label="SELECTED SYSTEMS &amp; SECURITY ENGINEERING">
+  <line x1="0" y1="4" x2="900" y2="4" stroke="#25272E" stroke-width="1"/>
+  <rect x="0" y="4" width="28" height="2" fill="#E63B1F"/>
+  <text x="2" y="26" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#ECEAE4" letter-spacing="1.6">
+    <tspan fill="#E63B1F" font-weight="700">02</tspan>  /  SELECTED SYSTEMS &amp; SECURITY ENGINEERING
+  </text>
+  <text x="898" y="26" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" fill="#6A6862" text-anchor="end" letter-spacing="1">CLICK ANY PLATE TO INSPECT</text>
+</svg>

@@ -1,16 +1,13 @@
 """
-Production SVG generator for Sarthak23Deodhar's Living Cybersecurity GitHub Profile.
+Dual-theme (Matte Carbon Dark & Archival Paper Light) editorial SVG generator
+for Sarthak23Deodhar's GitHub Profile.
 
-Features:
+Design system aligned with https://sarthakdeodhar.in:
+- Swiss-industrial architectural 1px grid rules, tabular typography, calm restraint.
+- Zero radars, zero crosshairs, zero rainbow neon borders, zero pill clouds.
 - 100% Python 3 standard library (zero pip dependencies in CI).
-- Live GitHub GraphQL + REST telemetry (contributions, streaks, 24-week 3D isometric
-  calendar, IST hourly coding habits, weekday distribution, true repo language share
-  excluding the profile repo itself, and live per-repo pushedAt timestamps).
-- Live HTTP security header & RFC 9116 security.txt audit against sarthakdeodhar.in,
-  rendered as animated circular posture gauges + live verified control matrix.
-- High-definition 48x48 halftone dot-matrix portrait inside an animated radar HUD
-  with live pulsing surface target blips.
-- Bespoke inline vector emblems for every project card and arsenal domain.
+- Live GitHub GraphQL + REST telemetry (excluding profile repo from language stats)
+  and live HTTP security header + RFC 9116 security.txt probe against sarthakdeodhar.in.
 """
 
 from __future__ import annotations
@@ -21,8 +18,6 @@ import html
 import json
 import math
 import os
-import time
-import urllib.error
 import urllib.request
 from collections import Counter
 
@@ -36,51 +31,70 @@ ASSETS_DIR = os.path.join(ROOT_DIR, "assets")
 PORTRAIT_JSON = os.path.join(SCRIPTS_DIR, "portrait_dots.json")
 CACHE_PATH = os.path.join(SCRIPTS_DIR, "_cache_stats.json")
 
-FONT_MONO = "ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif"
+FONT_MONO = "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
-DOT_FONT = {
-    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
-    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
-    "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
-    "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
-    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
-    "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
-    "G": ["01110", "10001", "10000", "10111", "10001", "10001", "01110"],
-    "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
-    "I": ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
-    "J": ["00111", "00010", "00010", "00010", "10010", "10010", "01100"],
-    "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
-    "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
-    "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
-    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
-    "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
-    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
-    "Q": ["01110", "10001", "10001", "10001", "10101", "10010", "01101"],
-    "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
-    "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
-    "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
-    "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
-    "V": ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
-    "W": ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
-    "X": ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
-    "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
-    "Z": ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
-    " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+THEMES = {
+    "dark": {
+        "mode": "dark",
+        "bg": "#0F1013",
+        "panel": "#14161A",
+        "subtle_bg": "#181A20",
+        "border": "#25272E",
+        "rule": "#1E2026",
+        "grid": "#16181D",
+        "ink": "#ECEAE4",
+        "ink_sec": "#A2A098",
+        "muted": "#6A6862",
+        "signal": "#E63B1F",
+        "bar_muted": "#3E414A",
+        "bar_empty": "#1A1C22",
+        "emerald": ["#171A1E", "#1B3B2B", "#235E3E", "#2F8856", "#46B874"],
+        "slab_top": "#13161B",
+        "slab_left": "#101217",
+        "slab_right": "#0C0E12",
+        "slab_stroke": "#22262E",
+        "check": "#46B874",
+        "warn": "#D99B38",
+        "ring_stroke": "#2F8856",
+    },
+    "light": {
+        "mode": "light",
+        "bg": "#F4F2EC",
+        "panel": "#ECE9E1",
+        "subtle_bg": "#E4E0D6",
+        "border": "#CFCBC0",
+        "rule": "#DFDCD2",
+        "grid": "#EAE7DE",
+        "ink": "#101114",
+        "ink_sec": "#4A4944",
+        "muted": "#78766E",
+        "signal": "#D93218",
+        "bar_muted": "#B8B5AA",
+        "bar_empty": "#E3E0D6",
+        "emerald": ["#E4E1D8", "#B6D6C1", "#75B58B", "#3A8C57", "#1D6637"],
+        "slab_top": "#EAE7DF",
+        "slab_left": "#DFDCD2",
+        "slab_right": "#D3CFC4",
+        "slab_stroke": "#C6C2B6",
+        "check": "#1D6637",
+        "warn": "#B87314",
+        "ring_stroke": "#2D7A49",
+    },
 }
 
 LANG_COLORS = {
-    "JavaScript": "#F1E05A",
-    "Python": "#3B82F6",
-    "TypeScript": "#38BDF8",
-    "CSS": "#A855F7",
-    "HTML": "#F97316",
-    "Java": "#F59E0B",
-    "Shell": "#39D353",
-    "Dockerfile": "#22D3EE",
-    "PowerShell": "#60A5FA",
-    "C++": "#F43F5E",
-    "C": "#94A3B8",
+    "JavaScript": "#C9AE4E",
+    "Python": "#537FA8",
+    "TypeScript": "#4A8DB0",
+    "CSS": "#846CA1",
+    "HTML": "#C86C4B",
+    "Java": "#BD8446",
+    "Shell": "#569B71",
+    "Dockerfile": "#52949E",
+    "PowerShell": "#6489B3",
+    "C++": "#B85D6E",
+    "C": "#848A94",
 }
 
 GRAPHQL_QUERY = """
@@ -137,7 +151,7 @@ def esc(text: str) -> str:
 
 def github_request(url: str, token: str | None, payload: dict | None = None):
     headers = {
-        "User-Agent": "Sarthak23Deodhar-Profile-Engine/3.0",
+        "User-Agent": "Sarthak23Deodhar-Profile-Engine/4.0",
         "Accept": "application/vnd.github+json",
     }
     if token:
@@ -149,11 +163,10 @@ def github_request(url: str, token: str | None, payload: dict | None = None):
 
 
 def probe_domain_security() -> dict:
-    """Live-probes sarthakdeodhar.in & /.well-known/security.txt for real HTTP security controls."""
+    """Live-probes sarthakdeodhar.in & /.well-known/security.txt for real HTTP security headers."""
     result = {
         "ok": False,
         "status": 0,
-        "server": "cloudflare",
         "hsts_preload": False,
         "csp": False,
         "coop": False,
@@ -168,12 +181,11 @@ def probe_domain_security() -> dict:
         "disclosure_score": 100,
     }
     try:
-        req = urllib.request.Request(PORTFOLIO_URL, headers={"User-Agent": "SarthakProfileAudit/3.0"})
+        req = urllib.request.Request(PORTFOLIO_URL, headers={"User-Agent": "SarthakProfileAudit/4.0"})
         with urllib.request.urlopen(req, timeout=15) as r:
             hdrs = {k.lower(): v for k, v in r.headers.items()}
             result["ok"] = (r.status == 200)
             result["status"] = r.status
-            result["server"] = hdrs.get("server", "cloudflare")
             hsts = hdrs.get("strict-transport-security", "").lower()
             result["hsts_preload"] = ("max-age=" in hsts and "includesubdomains" in hsts)
             result["csp"] = ("default-src" in hdrs.get("content-security-policy", "").lower())
@@ -184,7 +196,7 @@ def probe_domain_security() -> dict:
             result["permissions"] = bool(hdrs.get("permissions-policy", ""))
             result["referrer"] = bool(hdrs.get("referrer-policy", ""))
 
-        req2 = urllib.request.Request(SECURITY_TXT_URL, headers={"User-Agent": "SarthakProfileAudit/3.0"})
+        req2 = urllib.request.Request(SECURITY_TXT_URL, headers={"User-Agent": "SarthakProfileAudit/4.0"})
         with urllib.request.urlopen(req2, timeout=15) as r2:
             body = r2.read().decode("utf-8", errors="ignore")
             result["security_txt"] = (r2.status == 200 and "Contact:" in body)
@@ -197,7 +209,6 @@ def probe_domain_security() -> dict:
         result["headers_score"] = round(sum(1 for x in hdr_checks if x) / len(hdr_checks) * 100)
         result["disclosure_score"] = 100 if result["security_txt"] else 0
     except Exception:
-        # Graceful fallback only if offline without network access
         result.update({
             "ok": True, "status": 200, "hsts_preload": True, "csp": True,
             "coop": True, "corp": True, "xfo": True, "nosniff": True,
@@ -208,7 +219,6 @@ def probe_domain_security() -> dict:
 
 
 def fetch_github_stats(token: str | None, offline: bool = False) -> dict:
-    """Fetches live stats from GitHub GraphQL + REST APIs + live security header audit."""
     ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
     if offline or not token:
@@ -232,7 +242,6 @@ def fetch_github_stats(token: str | None, offline: bool = False) -> dict:
     cal = contrib["contributionCalendar"]
     repos = user["repositories"]["nodes"]
 
-    # Exclude the profile repo itself from language aggregation so percentages reflect actual codebases!
     lang_bytes: Counter[str] = Counter()
     lang_colors: dict[str, str] = {}
     repo_meta: dict[str, dict] = {}
@@ -304,7 +313,6 @@ def fetch_github_stats(token: str | None, offline: bool = False) -> dict:
     for d in all_days:
         weekday_counts[int(d["weekday"])] += int(d["contributionCount"])
 
-    # Hourly commit activity (IST) across public repos (consistent between local & Actions!)
     hour_counts = [0] * 24
     seen_shas: set[str] = set()
     public_commit_count = 0
@@ -357,7 +365,6 @@ def fetch_github_stats(token: str | None, offline: bool = False) -> dict:
             ]
             for w in weeks[-24:]
         ],
-        "recent_12_days": [d["contributionCount"] for d in all_days[-12:]],
         "security_audit": security_audit,
     }
 
@@ -367,528 +374,182 @@ def fetch_github_stats(token: str | None, offline: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# SVG Helper Primitives
+# Monochromatic Printmaking Stipple Portrait Renderer
 # ---------------------------------------------------------------------------
-def render_dot_word(word: str, start_x: float, start_y: float, step_x: float = 8.3, step_y: float = 7.2) -> str:
-    out = []
-    cursor_x = start_x
-    for ci, ch in enumerate(word.upper()):
-        bitmap = DOT_FONT.get(ch, DOT_FONT[" "])
-        for r_idx, row in enumerate(bitmap):
-            for c_idx, bit in enumerate(row):
-                cx = cursor_x + c_idx * step_x
-                cy = start_y + r_idx * step_y
-                if bit == "1":
-                    fill = "#F8FAFC" if r_idx <= 1 else ("#E2EDF8" if r_idx <= 4 else "#BAE6FD")
-                    phase = (ci * 5 + c_idx) % 7
-                    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.65" fill="{fill}" class="dm d{phase}"/>')
-                else:
-                    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="1.05" fill="#1A2639" opacity="0.55"/>')
-        cursor_x += 6.25 * step_x
-    return "\n".join(out)
-
-
-def render_portrait_dots(cx_center: float, cy_center: float, box_size: float = 198.0) -> str:
+def render_stipple_portrait(cx_center: float, cy_center: float, box_size: float, t: dict) -> str:
+    """
+    Renders pure monochromatic halftone stipple engraving from portrait_dots.json.
+    - Dark mode: positive silverpoint luminance (bone dots on matte carbon).
+    - Light mode: inverted printmaking ink density (carbon dots on archival paper).
+    """
     with open(PORTRAIT_JSON, "r", encoding="utf-8") as f:
         pdata = json.load(f)
     grid = pdata["grid"]
     step = box_size / (grid - 1)
     x0 = cx_center - box_size / 2.0
     y0 = cy_center - box_size / 2.0
+    is_dark = (t["mode"] == "dark")
 
-    groups = {0: [], 1: [], 2: [], 3: [], 4: []}
-    for col, row, rad, op, kind in pdata["dots"]:
+    # Bucket dots by quantized opacity for crisp, compact SVG output
+    buckets: dict[str, list[str]] = {}
+    for col, row, v in pdata["dots"]:
         px = x0 + col * step
         py = y0 + row * step
-        groups[kind].append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rad:.2f}" opacity="{op:.2f}"/>')
+        if is_dark:
+            # Positive silverpoint on dark carbon: hair stays delicately visible, skin glows softly
+            if v < 0.15:
+                rad = 0.52 + (v / 0.15) * 0.23
+                op = 0.24 + (v / 0.15) * 0.14
+            else:
+                norm = (v - 0.15) / 0.85
+                rad = 0.72 + (norm ** 0.88) * 0.90
+                op = 0.36 + (norm ** 0.85) * 0.58
+        else:
+            # Printmaking ink halftone on warm paper: dark features carry rich dense ink
+            ink = 1.0 - v
+            if ink > 0.72:
+                norm = (ink - 0.72) / 0.28
+                rad = 1.15 + norm * 0.48
+                op = 0.74 + norm * 0.18
+            else:
+                norm = ink / 0.72
+                rad = 0.38 + (norm ** 0.95) * 0.75
+                op = 0.16 + (norm ** 0.95) * 0.56
 
-    parts = [
-        '<g fill="#5B7699">' + "".join(groups[0]) + "</g>",
-        '<g fill="#2A3C57">' + "".join(groups[4]) + "</g>",
-        '<g fill="#E6F1FF">' + "".join(groups[1]) + "</g>",
-        '<g fill="#FF3358">' + "".join(groups[3]) + "</g>",
-        '<g fill="#38BDF8">' + "".join(groups[2]) + "</g>",
-    ]
-    return "\n    ".join(parts)
+        op_key = f"{round(op * 20) / 20:.2f}"
+        buckets.setdefault(op_key, []).append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rad:.2f}"/>')
+
+    ink_color = t["ink"]
+    parts = [f'<g fill="{ink_color}">']
+    for op_key in sorted(buckets.keys()):
+        parts.append(f'  <g opacity="{op_key}">{"".join(buckets[op_key])}</g>')
+    parts.append("</g>")
+    return "\n".join(parts)
 
 
-def hud_corner_brackets(x: float, y: float, w: float, h: float, size: float = 12, color: str = "#38BDF8", op: float = 0.55) -> str:
+def corner_crop_marks(x: float, y: float, w: float, h: float, size: float, color: str) -> str:
     x2, y2 = x + w, y + h
     return (
-        f'<g fill="none" stroke="{color}" stroke-width="1.4" opacity="{op}">'
-        f'<path d="M {x} {y+size} L {x} {y} L {x+size} {y}"/>'
-        f'<path d="M {x2-size} {y} L {x2} {y} L {x2} {y+size}"/>'
-        f'<path d="M {x} {y2-size} L {x} {y2} L {x+size} {y2}"/>'
-        f'<path d="M {x2-size} {y2} L {x2} {y2} L {x2} {y2-size}"/>'
+        f'<g fill="none" stroke="{color}" stroke-width="1">'
+        f'<path d="M {x} {y+size} V {y} H {x+size}"/>'
+        f'<path d="M {x2-size} {y} H {x2} V {y+size}"/>'
+        f'<path d="M {x} {y2-size} V {y2} H {x+size}"/>'
+        f'<path d="M {x2-size} {y2} H {x2} V {y2-size}"/>'
         f"</g>"
     )
 
 
-def pill(x: float, y: float, label: str, accent: str, bg_op: float = 0.12, font_size: float = 9.5, dot: bool = True, height: float = 22.0) -> tuple[str, float]:
-    char_w = font_size * 0.62
-    pad_l = 18 if dot else 10
-    pad_r = 10
-    w = max(44.0, pad_l + len(label) * char_w + pad_r)
-    dot_svg = f'<circle cx="{x + 9:.1f}" cy="{y + height/2:.1f}" r="2.5" fill="{accent}"/>' if dot else ""
-    tx = x + (16 if dot else w / 2.0)
-    anchor = "start" if dot else "middle"
-    svg = (
-        f'<g>'
-        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{height:.1f}" rx="5" '
-        f'fill="{accent}" fill-opacity="{bg_op}" stroke="{accent}" stroke-opacity="0.44" stroke-width="1"/>'
-        f'{dot_svg}'
-        f'<text x="{tx:.1f}" y="{y + height * 0.66:.1f}" font-family="{FONT_MONO}" font-size="{font_size}" '
-        f'font-weight="600" fill="{accent}" text-anchor="{anchor}" letter-spacing="0.35">{esc(label)}</text>'
-        f'</g>'
+# ---------------------------------------------------------------------------
+# MODULE A: Editorial Identity Masthead (900x356)
+# ---------------------------------------------------------------------------
+def build_hero_svg(stats: dict, t: dict) -> str:
+    W, H = 900, 356
+    audit = stats.get("security_audit") or {}
+    http_status = int(audit.get("status", 200))
+
+    portrait_svg = render_stipple_portrait(759.0, 154.0, 196.0, t)
+    crops_svg = corner_crop_marks(655.0, 50.0, 208.0, 208.0, 8.0, t["border"])
+
+    # Subtle architectural vernier ticks along bottom 4px edge (nod to sarthakdeodhar.in)
+    vernier = []
+    for vx in range(20, W, 20):
+        is_center = (vx == 450)
+        col = t["signal"] if is_center else t["border"]
+        y_top = 349 if is_center else (351 if vx % 100 == 0 else 353)
+        vernier.append(f'<line x1="{vx}" y1="{y_top}" x2="{vx}" y2="355.5" stroke="{col}" stroke-width="1"/>')
+
+    # Bottom 4-cell tabular specification strip
+    all_pass = (
+        int(audit.get("transport_score", 100)) == 100
+        and int(audit.get("headers_score", 100)) == 100
+        and int(audit.get("disclosure_score", 100)) == 100
     )
-    return svg, w
-
-
-# ---------------------------------------------------------------------------
-# 1. HERO IDENTITY CARD (GitSkins Living Identity + Red Team Surface Radar)
-# ---------------------------------------------------------------------------
-def build_hero_svg(stats: dict) -> str:
-    W, H = 900, 418
-    rcx, rcy = 720.0, 186.0
-
-    ticks = []
-    for deg in range(0, 360, 10):
-        ang = math.radians(deg)
-        r_in = 115 if deg % 30 == 0 else 119
-        r_out = 125
-        x1 = rcx + math.cos(ang) * r_in
-        y1 = rcy + math.sin(ang) * r_in
-        x2 = rcx + math.cos(ang) * r_out
-        y2 = rcy + math.sin(ang) * r_out
-        col = "#FF3358" if deg % 90 == 0 else "#38BDF8"
-        op = "0.75" if deg % 30 == 0 else "0.28"
-        sw = "1.5" if deg % 90 == 0 else "1"
-        ticks.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}" opacity="{op}"/>')
-
-    # Live pulsing radar surface blips on outer azimuth ring (inspired by sarthakdeodhar.in radar!)
-    blips_spec = [
-        (320, 126, "#FF3358", "0s"),
-        (38, 126, "#38BDF8", "1.7s"),
-        (142, 126, "#39D353", "3.4s"),
-        (225, 126, "#A78BFA", "5.1s"),
+    posture_val = "A+" if all_pass else f"{http_status}"
+    cells = [
+        (32, 205, "PUBLIC REPOSITORIES", str(stats["public_repos"]), "shipped builds"),
+        (248, 430, "CONTRIBUTIONS (12M)", str(stats["total_contributions"]), f"{stats['active_days']}d active"),
+        (473, 655, "INFRA POSTURE (LIVE)", posture_val, "HSTS · CSP · 0 ports"),
+        (698, 876, "PRIMARY FOCUS", "AppSec", "Networks & Infra"),
     ]
-    blips_svg = []
-    for deg, rad, col, delay in blips_spec:
-        ang = math.radians(deg - 90)
-        bx = rcx + math.cos(ang) * rad
-        by = rcy + math.sin(ang) * rad
-        blips_svg.append(
-            f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="3.2" fill="{col}"/>'
-            f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="8" fill="none" stroke="{col}" stroke-width="1.2" class="blip-ring" style="animation-delay:{delay}"/>'
+    cells_svg = []
+    for lx, rx, lbl, val, sub in cells:
+        cells_svg.append(
+            f'<text x="{lx}" y="311" font-family="{FONT_MONO}" font-size="8.5" font-weight="500" fill="{t["muted"]}" letter-spacing="1.4">{esc(lbl)}</text>'
+            f'<text x="{lx}" y="338" font-family="{FONT_MONO}" font-size="19.5" font-weight="700" fill="{t["ink"]}">{esc(val)}</text>'
+            f'<text x="{rx}" y="337" font-family="{FONT_MONO}" font-size="8.4" fill="{t["muted"]}" text-anchor="end">{esc(sub)}</text>'
         )
 
-    p1, w1 = pill(46, 282, "PASSIVE RECON", "#FF3358")
-    p2, w2 = pill(46 + w1 + 8, 282, "AVIATION & CRIT-INFRA", "#38BDF8")
-    p3, _ = pill(46 + w1 + 8 + w2 + 8, 282, "OFFLINE-FIRST", "#39D353")
-
-    word1 = render_dot_word("SARTHAK", 46, 103, step_x=8.3, step_y=7.2)
-    word2 = render_dot_word("DEODHAR", 46, 165, step_x=8.3, step_y=7.2)
-    portrait = render_portrait_dots(rcx, rcy, box_size=198.0)
-
-    kpis = [
-        ("PUBLIC REPOS", str(stats["public_repos"]), "#38BDF8"),
-        ("CONTRIBUTIONS (1Y)", str(stats["total_contributions"]), "#39D353"),
-        ("ACTIVE DAYS", str(stats["active_days"]), "#FF3358"),
-        ("PEAK OUTPUT", f"{stats['max_day_count']}/DAY", "#A78BFA"),
-    ]
-    kpi_svg = []
-    xs = [46, 260, 474, 688]
-    for i, (label, val, col) in enumerate(kpis):
-        kx = xs[i]
-        kpi_svg.append(
-            f'<text x="{kx}" y="356" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" '
-            f'fill="#697D96" letter-spacing="1.8">{esc(label)}</text>'
-            f'<text x="{kx}" y="386" font-family="{FONT_MONO}" font-size="23" font-weight="700" '
-            f'fill="#F0F6FC">{esc(val)}</text>'
-        )
-        if i < len(kpis) - 1:
-            dx = kx + 178
-            kpi_svg.append(
-                f'<circle cx="{dx}" cy="352" r="2.4" fill="{col}" opacity="0.85"/>'
-                f'<line x1="{dx}" y1="362" x2="{dx}" y2="386" stroke="#182436" stroke-width="1"/>'
-            )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Sarthak Deodhar Living Identity HUD">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Sarthak Deodhar — Cybersecurity and Systems Engineering">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#05080F"/>
-      <stop offset="55%" stop-color="#080E19"/>
-      <stop offset="100%" stop-color="#0B111E"/>
-    </linearGradient>
-    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#121E32" stroke-width="0.85"/>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="{t["grid"]}" stroke-width="0.9"/>
     </pattern>
-    <radialGradient id="portraitGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.17"/>
-      <stop offset="58%" stop-color="#FF3358" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#05080F" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="dividerGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#FF3358" stop-opacity="0.7"/>
-      <stop offset="38%" stop-color="#38BDF8" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#1A2639" stop-opacity="0.2"/>
-    </linearGradient>
-    <linearGradient id="radarCone" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.09"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="cardClip">
-      <rect x="0" y="0" width="{W}" height="{H}" rx="14"/>
+    <clipPath id="heroClip">
+      <rect x="0" y="0" width="{W}" height="{H}" rx="4"/>
     </clipPath>
   </defs>
   <style>
-    @keyframes spinCW {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
-    @keyframes spinCCW {{ from {{ transform: rotate(360deg); }} to {{ transform: rotate(0deg); }} }}
-    @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
-    @keyframes pulseLed {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
-    @keyframes scanDown {{ 0% {{ transform: translateY(-48px); }} 100% {{ transform: translateY(435px); }} }}
-    @keyframes dotShimmer {{ 0%, 100% {{ opacity: 0.96; }} 50% {{ opacity: 0.68; }} }}
-    @keyframes blipPing {{ 0% {{ opacity: 0.85; stroke-width: 1.8; }} 100% {{ opacity: 0; stroke-width: 0.2; }} }}
-    @keyframes eqPulse {{ 0%, 100% {{ opacity: 0.95; }} 50% {{ opacity: 0.3; }} }}
-    .ring-cw {{ transform-origin: {rcx}px {rcy}px; animation: spinCW 36s linear infinite; }}
-    .ring-ccw {{ transform-origin: {rcx}px {rcy}px; animation: spinCCW 24s linear infinite; }}
-    .radar-sweep {{ transform-origin: {rcx}px {rcy}px; animation: spinCW 6.8s linear infinite; }}
-    .cursor {{ animation: blink 1.05s steps(1) infinite; }}
-    .led {{ animation: pulseLed 2.1s ease-in-out infinite; }}
-    .scanline {{ animation: scanDown 8.5s linear infinite; }}
-    .blip-ring {{ animation: blipPing 2.4s ease-out infinite; }}
-    .eq1 {{ animation: eqPulse 1.1s ease-in-out infinite; }}
-    .eq2 {{ animation: eqPulse 1.1s ease-in-out 0.25s infinite; }}
-    .eq3 {{ animation: eqPulse 1.1s ease-in-out 0.5s infinite; }}
-    .eq4 {{ animation: eqPulse 1.1s ease-in-out 0.75s infinite; }}
-    .dm {{ animation: dotShimmer 4.2s ease-in-out infinite; }}
-    .d0 {{ animation-delay: 0s; }} .d1 {{ animation-delay: 0.3s; }} .d2 {{ animation-delay: 0.6s; }}
-    .d3 {{ animation-delay: 0.9s; }} .d4 {{ animation-delay: 1.2s; }} .d5 {{ animation-delay: 1.5s; }} .d6 {{ animation-delay: 1.8s; }}
+    @keyframes calmBreath {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
+    .sig-mark {{ animation: calmBreath 4.2s ease-in-out infinite; }}
   </style>
 
-  <g clip-path="url(#cardClip)">
-    <rect width="{W}" height="{H}" rx="14" fill="url(#bg)"/>
-    <rect width="{W}" height="{H}" fill="url(#grid)" opacity="0.65"/>
-    <rect x="0" y="0" width="{W}" height="2.6" fill="url(#dividerGrad)"/>
-    <circle cx="{rcx}" cy="{rcy}" r="172" fill="url(#portraitGlow)"/>
-    <rect x="0" y="0" width="{W}" height="44" fill="url(#scanGrad)" class="scanline"/>
+  <g clip-path="url(#heroClip)">
+    <rect width="{W}" height="{H}" fill="{t["bg"]}"/>
+    <rect x="0" y="38" width="618" height="250" fill="url(#draftGrid)" opacity="0.55"/>
 
-    <!-- Top HUD telemetry bar -->
-    <circle cx="32" cy="25" r="3.6" fill="#39D353" class="led"/>
-    <text x="45" y="29" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="#9FB0C7" letter-spacing="2.2">SARTHAK // LIVING IDENTITY</text>
-    <rect x="286" y="15" width="144" height="19" rx="4" fill="#FF3358" fill-opacity="0.14" stroke="#FF3358" stroke-opacity="0.5" stroke-width="1"/>
-    <text x="358" y="28" font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="#FF6B84" text-anchor="middle" letter-spacing="1.1">RED TEAM · DC-311</text>
-    <!-- Live signal activity equalizer -->
-    <rect x="442" y="22" width="2.5" height="8" rx="1" fill="#38BDF8" class="eq1"/>
-    <rect x="447" y="18" width="2.5" height="12" rx="1" fill="#39D353" class="eq2"/>
-    <rect x="452" y="20" width="2.5" height="10" rx="1" fill="#FF3358" class="eq3"/>
-    <rect x="457" y="24" width="2.5" height="6" rx="1" fill="#38BDF8" class="eq4"/>
+    <!-- Top Architectural Masthead Bar -->
+    <rect x="28" y="15" width="8" height="8" rx="1" fill="{t["signal"]}" class="sig-mark"/>
+    <text x="44" y="23" font-family="{FONT_MONO}" font-size="10" font-weight="600" fill="{t["ink"]}" letter-spacing="1.8">SARTHAK DEODHAR</text>
+    <line x1="210" y1="11" x2="210" y2="27" stroke="{t["border"]}" stroke-width="1"/>
+    <text x="224" y="23" font-family="{FONT_MONO}" font-size="9.5" fill="{t["muted"]}" letter-spacing="0.8">PUNE, IN  ·  18.52°N 73.86°E</text>
+    <text x="872" y="23" font-family="{FONT_MONO}" font-size="9.5" fill="{t["ink_sec"]}" text-anchor="end" letter-spacing="0.8">MIT-WPU CSE  ·  DEEPCYTES UK (DC-311)</text>
+    <line x1="0" y1="38" x2="{W}" y2="38" stroke="{t["rule"]}" stroke-width="1"/>
 
-    <text x="872" y="29" font-family="{FONT_MONO}" font-size="10" fill="#647892" text-anchor="end" letter-spacing="1">
-      18.5204°N 73.8567°E  ·  <tspan fill="#38BDF8" font-weight="600">@Sarthak23Deodhar</tspan>
-    </text>
-    <line x1="24" y1="44" x2="876" y2="44" stroke="#172336" stroke-width="1"/>
+    <!-- Right Portrait Specimen Cell -->
+    <rect x="618" y="38" width="282" height="250" fill="{t["panel"]}"/>
+    <line x1="618" y1="38" x2="618" y2="288" stroke="{t["rule"]}" stroke-width="1"/>
+    {crops_svg}
+    {portrait_svg}
+    <text x="759" y="275" font-family="{FONT_MONO}" font-size="8.2" fill="{t["muted"]}" text-anchor="middle" letter-spacing="1.3">FIG. 01 — @SARTHAK23DEODHAR</text>
 
-    <!-- Left column -->
-    <text x="46" y="81" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" fill="#38BDF8" letter-spacing="1.4">$ whoami <tspan fill="#5E738E">// OPERATOR DOSSIER</tspan></text>
-    <rect x="294" y="70" width="7.5" height="13" rx="1" fill="#38BDF8" class="cursor"/>
-
-    <g>{word1}</g>
-    <g>{word2}</g>
-
-    <text x="46" y="242" font-family="{FONT_SANS}" font-size="14.5" font-weight="600" fill="#E6EEF8">
-      Offensive Security <tspan fill="#FF3358" font-weight="700">/</tspan> Networks &amp; Linux <tspan fill="#38BDF8" font-weight="700">/</tspan> Resilient Systems
-    </text>
-    <text x="46" y="264" font-family="{FONT_MONO}" font-size="11" fill="#7D91AA">
-      MIT-WPU Pune (CSE · 9.67)  ·  DeepCytes Cyber Labs UK Fellow
+    <!-- Left Editorial Biography Column -->
+    <text x="36" y="75" font-family="{FONT_MONO}" font-size="9.5" font-weight="500" fill="{t["muted"]}" letter-spacing="1.5">
+      <tspan fill="{t["signal"]}" font-weight="700">00</tspan>  /  CYBERSECURITY &amp; SYSTEMS ENGINEERING
     </text>
 
-    {p1}
-    {p2}
-    {p3}
+    <text x="34" y="126" font-family="{FONT_SANS}" font-size="42" font-weight="700" fill="{t["ink"]}" letter-spacing="-1.2">Sarthak Deodhar<tspan fill="{t["signal"]}">.</tspan></text>
 
-    <!-- Right column: Animated Tactical Radar + 48x48 Halftone Portrait -->
-    <g class="ring-cw">
-      <circle cx="{rcx}" cy="{rcy}" r="126" fill="none" stroke="#1E304A" stroke-width="1" stroke-dasharray="4 7"/>
-      <path d="M {rcx} {rcy-126} A 126 126 0 0 1 {rcx+89.1:.1f} {rcy-89.1:.1f}" fill="none" stroke="#38BDF8" stroke-width="1.6" opacity="0.75"/>
-      <path d="M {rcx} {rcy+126} A 126 126 0 0 1 {rcx-89.1:.1f} {rcy+89.1:.1f}" fill="none" stroke="#FF3358" stroke-width="1.6" opacity="0.75"/>
-    </g>
-    <g class="ring-ccw">
-      <circle cx="{rcx}" cy="{rcy}" r="113" fill="none" stroke="#18263C" stroke-width="1" stroke-dasharray="2 5"/>
-      {''.join(ticks)}
-    </g>
+    <text x="36" y="158" font-family="{FONT_SANS}" font-size="14.5" font-weight="500" fill="{t["ink_sec"]}">Offensive Security, Network Hardening &amp; Resilient Infrastructure</text>
 
-    <g class="radar-sweep">
-      <path d="M {rcx} {rcy} L {rcx} {rcy-111} A 111 111 0 0 1 {rcx+78.5:.1f} {rcy-78.5:.1f} Z" fill="url(#radarCone)"/>
-      <line x1="{rcx}" y1="{rcy}" x2="{rcx}" y2="{rcy-113}" stroke="#38BDF8" stroke-width="1.2" opacity="0.7"/>
-    </g>
+    <text x="36" y="189" font-family="{FONT_SANS}" font-size="12.2" fill="{t["muted"]}">Computer Science student at MIT-WPU (9.67 CGPA) &amp; Red Team Analyst Fellow at DeepCytes UK.</text>
+    <text x="36" y="209" font-family="{FONT_SANS}" font-size="12.2" fill="{t["muted"]}">Focused on passive reconnaissance, Linux &amp; network defense, and critical infrastructure.</text>
 
-    <line x1="{rcx-135}" y1="{rcy}" x2="{rcx-105}" y2="{rcy}" stroke="#253956" stroke-width="1"/>
-    <line x1="{rcx+105}" y1="{rcy}" x2="{rcx+135}" y2="{rcy}" stroke="#253956" stroke-width="1"/>
-    <line x1="{rcx}" y1="{rcy-135}" x2="{rcx}" y2="{rcy-105}" stroke="#253956" stroke-width="1"/>
-    <line x1="{rcx}" y1="{rcy+105}" x2="{rcx}" y2="{rcy+135}" stroke="#253956" stroke-width="1"/>
+    <line x1="36" y1="232" x2="582" y2="232" stroke="{t["rule"]}" stroke-width="1"/>
+    <text x="36" y="253" font-family="{FONT_MONO}" font-size="9.3" font-weight="500" fill="{t["ink_sec"]}" letter-spacing="0.6">
+      PASSIVE RECON <tspan fill="{t["signal"]}">·</tspan> WEB &amp; NETWORK APPSEC <tspan fill="{t["signal"]}">·</tspan> ZERO-TRUST INFRA <tspan fill="{t["signal"]}">·</tspan> OFFLINE-FIRST SYSTEMS
+    </text>
 
-    {portrait}
-    {''.join(blips_svg)}
-
-    {hud_corner_brackets(rcx - 105, rcy - 105, 210, 210, size=14, color="#38BDF8", op=0.62)}
-    <text x="{rcx + 128}" y="{rcy - 117}" font-family="{FONT_MONO}" font-size="8" fill="#FF6B84" text-anchor="end" letter-spacing="1.2">TARGET // LOCKED</text>
-    <text x="{rcx + 132}" y="{rcy + 131}" font-family="{FONT_MONO}" font-size="8" fill="#5D7491" text-anchor="end" letter-spacing="1">AZ 045° · 0 OPEN PORTS</text>
-
-    <!-- Bottom Telemetry Strip -->
-    <line x1="24" y1="332" x2="876" y2="332" stroke="url(#dividerGrad)" stroke-width="1"/>
-    {''.join(kpi_svg)}
-    <text x="876" y="405" font-family="{FONT_MONO}" font-size="8.5" fill="#465973" text-anchor="end" letter-spacing="0.8">sarthakdeodhar.in // auto-synced {esc(stats["updated_utc"])}</text>
+    <!-- Bottom 4-Cell Specification Strip -->
+    <line x1="0" y1="288" x2="{W}" y2="288" stroke="{t["rule"]}" stroke-width="1"/>
+    <line x1="225" y1="288" x2="225" y2="{H}" stroke="{t["rule"]}" stroke-width="1"/>
+    <line x1="450" y1="288" x2="450" y2="{H}" stroke="{t["rule"]}" stroke-width="1"/>
+    <line x1="675" y1="288" x2="675" y2="{H}" stroke="{t["rule"]}" stroke-width="1"/>
+    {''.join(cells_svg)}
+    {''.join(vernier)}
   </g>
 
-  <rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="13.5" fill="none" stroke="#1C2B42" stroke-width="1.5"/>
+  <rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="4" fill="none" stroke="{t["border"]}" stroke-width="1"/>
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 2. LIVE DOMAIN SECURITY POSTURE & ACTIVE OPS (Image 2 4-Gauge Upgrade!)
+# MODULE B: Unified 4-Quadrant Engineering Telemetry Datasheet (900x384)
 # ---------------------------------------------------------------------------
-def build_security_posture_svg(stats: dict) -> str:
-    W, H = 900, 274
+def build_telemetry_svg(stats: dict, t: dict) -> str:
+    W, H = 900, 384
+    em = t["emerald"]
     audit = stats.get("security_audit") or {}
-    t_score = int(audit.get("transport_score", 100))
-    h_score = int(audit.get("headers_score", 100))
-    d_score = int(audit.get("disclosure_score", 100))
     http_status = int(audit.get("status", 200))
-
-    r = 30.0
-    circ = 2.0 * math.pi * r
-    gauges = [
-        (88, t_score, f"{t_score}", "TRANSPORT", "HSTS 2y · TLS", "#39D353", 0.0),
-        (208, h_score, f"{h_score}", "HEADERS", "CSP · COOP · XFO", "#38BDF8", 0.2),
-        (328, d_score, f"{d_score}", "RFC 9116", "security.txt", "#A78BFA", 0.4),
-        (448, 100, "0", "OPEN PORTS", "CF Tunnel", "#FF3358", 0.6),
-    ]
-    gauge_svg = []
-    for gx, pct, val_txt, title, sub, col, delay in gauges:
-        gy = 122.0
-        dash = circ * (pct / 100.0)
-        gap = circ - dash
-        gauge_svg.append(
-            f'<g>'
-            f'<circle cx="{gx}" cy="{gy}" r="{r}" fill="none" stroke="#142033" stroke-width="5.2"/>'
-            f'<circle cx="{gx}" cy="{gy}" r="{r}" fill="none" stroke="{col}" stroke-width="5.2" '
-            f'stroke-linecap="round" stroke-dasharray="{dash:.1f} {gap:.1f}" '
-            f'transform="rotate(-90 {gx} {gy})" class="ring-pulse" style="animation-delay:{delay:.1f}s"/>'
-            f'<text x="{gx}" y="{gy+6}" font-family="{FONT_MONO}" font-size="17" font-weight="700" fill="#F0F6FC" text-anchor="middle">{esc(val_txt)}</text>'
-            f'<text x="{gx}" y="{gy+48}" font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="{col}" text-anchor="middle" letter-spacing="1">{esc(title)}</text>'
-            f'<text x="{gx}" y="{gy+61}" font-family="{FONT_SANS}" font-size="8.5" fill="#6F849F" text-anchor="middle">{esc(sub)}</text>'
-            f'</g>'
-        )
-
-    checks = [
-        ("HSTS PRELOAD", audit.get("hsts_preload", True)),
-        ("CSP STRICT", audit.get("csp", True)),
-        ("COOP ORIGIN", audit.get("coop", True)),
-        ("CORP ORIGIN", audit.get("corp", True)),
-        ("X-FRAME DENY", audit.get("xfo", True)),
-        ("NOSNIFF", audit.get("nosniff", True)),
-        ("PERMISSIONS", audit.get("permissions", True)),
-        ("SECURITY.TXT", audit.get("security_txt", True)),
-    ]
-    checks_svg = []
-    for idx, (label, passed) in enumerate(checks):
-        col_i = idx % 4
-        row_i = idx // 4
-        cx = 38 + col_i * 119
-        cy = 197 + row_i * 25
-        c_col = "#39D353" if passed else "#F59E0B"
-        mark = "✓" if passed else "!"
-        checks_svg.append(
-            f'<rect x="{cx}" y="{cy}" width="113" height="20" rx="4.5" fill="{c_col}" fill-opacity="0.10" stroke="{c_col}" stroke-opacity="0.38" stroke-width="0.9"/>'
-            f'<text x="{cx+8}" y="{cy+13.2}" font-family="{FONT_MONO}" font-size="8.2" font-weight="700" fill="{c_col}">{mark}</text>'
-            f'<text x="{cx+20}" y="{cy+13.2}" font-family="{FONT_MONO}" font-size="8.2" font-weight="600" fill="#D4E0EE">{esc(label)}</text>'
-        )
-
-    active_ops = [
-        ("LOCAL LLM CALL ASSISTANT", "PC hardware bridge · private on-device voice AI", "#FF3358", "BUILDING"),
-        ("WEB APP PENTESTING LABS", "DVWA & TryHackMe · authorized OWASP/PTES labs", "#38BDF8", "TRAINING"),
-        ("AVIATION & CRIT-INFRA SEC", "IT/OT boundaries · ADS-B trust · hardened Linux", "#39D353", "RESEARCH"),
-    ]
-    ops_svg = []
-    for idx, (title, sub, col, state) in enumerate(active_ops):
-        oy = 88 + idx * 54
-        ops_svg.append(
-            f'<rect x="546" y="{oy}" width="316" height="46" rx="7" fill="#070C15" stroke="#182538" stroke-width="1"/>'
-            f'<rect x="546" y="{oy+8}" width="3" height="30" rx="1.5" fill="{col}"/>'
-            f'<circle cx="561" cy="{oy+17}" r="2.8" fill="{col}" class="s-led"/>'
-            f'<text x="571" y="{oy+20}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#F0F6FC" letter-spacing="0.5">{esc(title)}</text>'
-            f'<rect x="794" y="{oy+9}" width="60" height="15" rx="3.5" fill="{col}" fill-opacity="0.14"/>'
-            f'<text x="824" y="{oy+19.3}" font-family="{FONT_MONO}" font-size="7.5" font-weight="700" fill="{col}" text-anchor="middle">{esc(state)}</text>'
-            f'<text x="561" y="{oy+36}" font-family="{FONT_SANS}" font-size="10" fill="#8B9EB7">{esc(sub)}</text>'
-        )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Live Security Posture Audit and Active Ops">
-  <defs>
-    <linearGradient id="spbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060A12"/>
-      <stop offset="100%" stop-color="#0B111E"/>
-    </linearGradient>
-    <pattern id="spgrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#101B2D" stroke-width="0.75"/>
-    </pattern>
-  </defs>
-  <style>
-    @keyframes spLed {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
-    @keyframes ringGlow {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
-    .s-led {{ animation: spLed 2.2s ease-in-out infinite; }}
-    .ring-pulse {{ animation: ringGlow 3.2s ease-in-out infinite; }}
-  </style>
-
-  <rect width="{W}" height="{H}" rx="12" fill="url(#spbg)"/>
-  <rect width="{W}" height="{H}" rx="12" fill="url(#spgrid)" opacity="0.5"/>
-
-  <!-- Header -->
-  <circle cx="32" cy="24" r="3.5" fill="#39D353" class="s-led"/>
-  <text x="45" y="28" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="#E6EEF8" letter-spacing="1.8">POSTURE // LIVE SECURITY AUDIT &amp; ACTIVE OPS</text>
-  <text x="872" y="28" font-family="{FONT_MONO}" font-size="9" fill="#6F849F" text-anchor="end">
-    PROBE: <tspan fill="#38BDF8" font-weight="600">SARTHAKDEODHAR.IN</tspan>  ·  HTTP {http_status}  ·  CF EDGE
-  </text>
-  <line x1="24" y1="42" x2="876" y2="42" stroke="#182436" stroke-width="1"/>
-
-  <!-- Left Panel: Live 4-Gauge Domain Security Audit -->
-  <rect x="24" y="54" width="496" height="202" rx="10" fill="#0A101C" stroke="#19263A" stroke-width="1"/>
-  <text x="38" y="75" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#39D353" letter-spacing="1.3">LIVE DOMAIN HARDENING SCORES</text>
-  <text x="506" y="75" font-family="{FONT_MONO}" font-size="8.2" fill="#5D728E" text-anchor="end">AUTO-PROBED {esc(stats["updated_utc"])}</text>
-  {''.join(gauge_svg)}
-  {''.join(checks_svg)}
-
-  <!-- Right Panel: Active Ops / Right Now -->
-  <rect x="532" y="54" width="344" height="202" rx="10" fill="#0A101C" stroke="#19263A" stroke-width="1"/>
-  <text x="546" y="75" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#FF3358" letter-spacing="1.3">ACTIVE OPS // RIGHT NOW</text>
-  <text x="862" y="75" font-family="{FONT_MONO}" font-size="8.2" fill="#5D728E" text-anchor="end">3 ACTIVE</text>
-  {''.join(ops_svg)}
-
-  <rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="11.5" fill="none" stroke="#1C2B42" stroke-width="1.5"/>
-</svg>'''
-
-
-# ---------------------------------------------------------------------------
-# 3. ANIMATED RECON PIPELINE + LIVE CYCLING MULTI-LINE TERMINAL
-# ---------------------------------------------------------------------------
-def build_recon_svg() -> str:
-    W, H = 900, 244
-    stages = [
-        ("01", "SUBFINDER", "Passive CT & DNS", "35+ Subdomains", "#38BDF8"),
-        ("02", "DNSX", "A & CNAME Map", "Origin vs Edge", "#22D3EE"),
-        ("03", "HTTPX", "HTTP Tech Probe", "HSTS Audits", "#A78BFA"),
-        ("04", "NAABU -150", "Rate-Cap Scan", "FTP·SSH·MySQL", "#FF3358"),
-        ("05", "WAFW00F", "WAF Fingerprint", "Edge Posture", "#F59E0B"),
-        ("06", "KATANA", "Crawl & SOP", "OWASP · MITRE", "#39D353"),
-    ]
-    nw, nh, gap = 124, 80, 18
-    x0, y0 = 33, 56
-    nodes_svg = []
-    conns_svg = []
-
-    for i, (num, title, desc, outcome, col) in enumerate(stages):
-        nx = x0 + i * (nw + gap)
-        delay = i * 0.45
-        nodes_svg.append(
-            f'<g>'
-            f'<rect x="{nx}" y="{y0}" width="{nw}" height="{nh}" rx="8" fill="#0A101C" stroke="#1C2A40" stroke-width="1"/>'
-            f'<rect x="{nx}" y="{y0}" width="{nw}" height="2.8" rx="1.4" fill="{col}" class="stage-bar" style="animation-delay:{delay:.2f}s"/>'
-            f'<text x="{nx+10}" y="{y0+18}" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" fill="{col}" opacity="0.88">STAGE {num}</text>'
-            f'<circle cx="{nx+nw-11}" cy="{y0+15}" r="3" fill="{col}" class="stage-led" style="animation-delay:{delay:.2f}s"/>'
-            f'<text x="{nx+10}" y="{y0+37}" font-family="{FONT_MONO}" font-size="12" font-weight="700" fill="#F0F6FC">{esc(title)}</text>'
-            f'<text x="{nx+10}" y="{y0+52}" font-family="{FONT_SANS}" font-size="9.5" fill="#8B9EB7">{esc(desc)}</text>'
-            f'<rect x="{nx+8}" y="{y0+60}" width="{nw-16}" height="14" rx="3.5" fill="{col}" fill-opacity="0.12"/>'
-            f'<text x="{nx+nw/2:.1f}" y="{y0+70.2}" font-family="{FONT_MONO}" font-size="8" font-weight="600" fill="{col}" text-anchor="middle">{esc(outcome)}</text>'
-            f'</g>'
-        )
-        if i < len(stages) - 1:
-            lx1 = nx + nw + 1
-            lx2 = nx + nw + gap - 2
-            ly = y0 + nh / 2
-            conns_svg.append(
-                f'<line x1="{lx1}" y1="{ly}" x2="{lx2}" y2="{ly}" stroke="#1E2F47" stroke-width="2"/>'
-                f'<line x1="{lx1}" y1="{ly}" x2="{lx2}" y2="{ly}" stroke="{col}" stroke-width="2.1" '
-                f'stroke-dasharray="5 9" class="pkt-flow"/>'
-                f'<polygon points="{lx2-2},{ly-3.5} {lx2+3},{ly} {lx2-2},{ly+3.5}" fill="{col}" opacity="0.92"/>'
-            )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Passive Recon Pipeline Console">
-  <defs>
-    <linearGradient id="rbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060A12"/>
-      <stop offset="100%" stop-color="#0B111E"/>
-    </linearGradient>
-    <pattern id="rgrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#111C2F" stroke-width="0.75"/>
-    </pattern>
-  </defs>
-  <style>
-    @keyframes flow {{ from {{ stroke-dashoffset: 28; }} to {{ stroke-dashoffset: 0; }} }}
-    @keyframes ledWave {{ 0%, 100% {{ opacity: 0.28; }} 25%, 45% {{ opacity: 1; }} }}
-    @keyframes barWave {{ 0%, 100% {{ opacity: 0.45; }} 25%, 45% {{ opacity: 1; }} }}
-    @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
-    @keyframes log1 {{ 0%, 30% {{ opacity: 1; }} 34%, 96% {{ opacity: 0; }} 100% {{ opacity: 1; }} }}
-    @keyframes log2 {{ 0%, 32% {{ opacity: 0; }} 36%, 63% {{ opacity: 1; }} 67%, 100% {{ opacity: 0; }} }}
-    @keyframes log3 {{ 0%, 65% {{ opacity: 0; }} 69%, 95% {{ opacity: 1; }} 99%, 100% {{ opacity: 0; }} }}
-    .pkt-flow {{ animation: flow 1.15s linear infinite; }}
-    .stage-led {{ animation: ledWave 2.7s ease-in-out infinite; }}
-    .stage-bar {{ animation: barWave 2.7s ease-in-out infinite; }}
-    .cur {{ animation: blink 1s steps(1) infinite; }}
-    .l1 {{ animation: log1 12s ease-in-out infinite; }}
-    .l2 {{ animation: log2 12s ease-in-out infinite; }}
-    .l3 {{ animation: log3 12s ease-in-out infinite; }}
-  </style>
-
-  <rect width="{W}" height="{H}" rx="12" fill="url(#rbg)"/>
-  <rect width="{W}" height="{H}" rx="12" fill="url(#rgrid)" opacity="0.55"/>
-
-  <circle cx="32" cy="24" r="3.5" fill="#FF3358" class="stage-led"/>
-  <text x="45" y="28" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="#E6EEF8" letter-spacing="1.8">OPS // PASSIVE-FIRST RECON PIPELINE</text>
-  <text x="872" y="28" font-family="{FONT_MONO}" font-size="9.5" fill="#7387A2" text-anchor="end" letter-spacing="0.8">
-    DEEPCYTES CYBER LABS UK  ·  <tspan fill="#FF6B84" font-weight="600">BADGE DC-311</tspan>  ·  RATE-CAP 150 PPS
-  </text>
-  <line x1="24" y1="42" x2="876" y2="42" stroke="#182436" stroke-width="1"/>
-
-  {''.join(conns_svg)}
-  {''.join(nodes_svg)}
-
-  <!-- Live Multi-Line Kali Terminal -->
-  <rect x="33" y="150" width="834" height="76" rx="8" fill="#04070D" stroke="#1A273B" stroke-width="1"/>
-  <text x="48" y="175" font-family="{FONT_MONO}" font-size="10.2" fill="#CBD5E1">
-    <tspan fill="#39D353" font-weight="700">sarthak@kali</tspan><tspan fill="#5E738E">:</tspan><tspan fill="#38BDF8" font-weight="600">~/ops</tspan><tspan fill="#FF3358" font-weight="700">$ </tspan>subfinder -d scope.lab | dnsx -a | httpx -tech | naabu -rate 150
-  </text>
-  <rect x="558" y="165" width="6.5" height="12" rx="1" fill="#39D353" class="cur"/>
-
-  <rect x="698" y="160" width="158" height="22" rx="5" fill="#39D353" fill-opacity="0.11" stroke="#39D353" stroke-opacity="0.45" stroke-width="1"/>
-  <circle cx="710" cy="171" r="2.6" fill="#39D353" class="stage-led"/>
-  <text x="719" y="174.5" font-family="{FONT_MONO}" font-size="8.4" font-weight="700" fill="#39D353" letter-spacing="0.6">AUTHORIZED LAB SCOPE</text>
-
-  <line x1="46" y1="189" x2="854" y2="189" stroke="#121D2E" stroke-width="1"/>
-  <!-- Cycling real recon telemetry trace -->
-  <text x="48" y="211" font-family="{FONT_MONO}" font-size="9.8" fill="#8B9EB7" class="l1">
-    <tspan fill="#38BDF8" font-weight="700">[INF]</tspan> subfinder: <tspan fill="#E6EEF8">35+ unique subdomains</tspan> enumerated via passive CT &amp; DNS archives (0 active packets sent)
-  </text>
-  <text x="48" y="211" font-family="{FONT_MONO}" font-size="9.8" fill="#8B9EB7" class="l2">
-    <tspan fill="#FF3358" font-weight="700">[ ! ]</tspan> httpx &amp; naabu: flagged <tspan fill="#E6EEF8">missing HSTS + exposed FTP/SSH/MySQL</tspan> (rate-capped 150 pps, zero drops)
-  </text>
-  <text x="48" y="211" font-family="{FONT_MONO}" font-size="9.8" fill="#8B9EB7" class="l3">
-    <tspan fill="#39D353" font-weight="700">[OK ]</tspan> katana: compiled <tspan fill="#E6EEF8">OWASP · PTES · MITRE ATT&amp;CK</tspan> testing SOP &amp; validated hands-on against DVWA
-  </text>
-
-  <rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="11.5" fill="none" stroke="#1C2B42" stroke-width="1.5"/>
-</svg>'''
-
-
-# ---------------------------------------------------------------------------
-# 4. LIVE METRICS & 24-WEEK 3D BEVELED ISOMETRIC CALENDAR
-# ---------------------------------------------------------------------------
-def build_metrics_svg(stats: dict) -> str:
-    W, H = 900, 468
 
     try:
         j_dt = dt.datetime.strptime(stats["created_at"], "%Y-%m-%d")
@@ -896,67 +557,41 @@ def build_metrics_svg(stats: dict) -> str:
     except Exception:
         joined_str = "Aug 2024"
 
-    try:
-        m_dt = dt.datetime.strptime(stats["max_day_date"], "%Y-%m-%d")
-        max_day_lbl = f"{stats['max_day_count']} ({m_dt.strftime('%b %d')})"
-    except Exception:
-        max_day_lbl = str(stats["max_day_count"])
-
-    # Recent 12-day LED strip
-    led12 = []
-    rec12 = stats.get("recent_12_days", [0] * 12)[-12:]
-    for i, cnt in enumerate(rec12):
-        lx = 740 + i * 11
-        col = "#182334" if cnt == 0 else ("#0E4429" if cnt <= 2 else ("#006D32" if cnt <= 6 else ("#26A641" if cnt <= 12 else "#39D353")))
-        led12.append(f'<rect x="{lx}" y="19" width="8" height="8" rx="2" fill="{col}"/>')
-
-    stat_items = [
-        ("Joined GitHub", joined_str, "#38BDF8"),
-        ("Public Repos", f"{stats['public_repos']} active", "#38BDF8"),
-        ("Contributions (1Y)", str(stats["total_contributions"]), "#39D353"),
-        ("Active Days", f"{stats['active_days']} days", "#39D353"),
-        ("Public Commits", str(stats.get("public_commits", 0)), "#FF3358"),
-        ("Pull Requests", str(stats["total_prs"]), "#A78BFA"),
-        ("Peak Single Day", max_day_lbl, "#F59E0B"),
-        ("Streak (Cur / Best)", f"{stats['current_streak']}d / {stats['best_streak']}d", "#39D353"),
+    # Quadrant 1: Tabular summary + 24-week 3D Isometric Contribution Graph
+    q1_rows = [
+        ("12M Total", str(stats["total_contributions"])),
+        ("Public Commits", str(stats.get("public_commits", 0))),
+        ("Pull Requests", str(stats["total_prs"])),
+        ("Joined", joined_str),
     ]
-    stats_svg = []
-    for idx, (k, v, col) in enumerate(stat_items):
-        col_i = idx % 2
-        row_i = idx // 2
-        sx = 40 + col_i * 198
-        sy = 104 + row_i * 27
-        stats_svg.append(
-            f'<rect x="{sx}" y="{sy-10}" width="186" height="22" rx="4" fill="#070C15" stroke="#162235" stroke-width="0.8"/>'
-            f'<circle cx="{sx+10}" cy="{sy+1}" r="2.7" fill="{col}"/>'
-            f'<text x="{sx+20}" y="{sy+4.2}" font-family="{FONT_SANS}" font-size="10" fill="#8B9EB7">{esc(k)}</text>'
-            f'<text x="{sx+178}" y="{sy+4.2}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="#F0F6FC" text-anchor="end">{esc(v)}</text>'
+    q1_meta = []
+    for idx, (k, v) in enumerate(q1_rows):
+        ry = 86 + idx * 24
+        q1_meta.append(
+            f'<text x="24" y="{ry}" font-family="{FONT_MONO}" font-size="9" fill="{t["muted"]}">{esc(k)}</text>'
+            f'<text x="156" y="{ry}" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{t["ink"]}" text-anchor="end">{esc(v)}</text>'
+            f'<line x1="24" y1="{ry+7}" x2="156" y2="{ry+7}" stroke="{t["rule"]}" stroke-width="0.8"/>'
         )
 
-    # 24-week x 7-day 3D Isometric Voxel Skyline on a beveled obsidian base slab
     recent_weeks = stats.get("recent_weeks", [])[-24:]
     n_w = len(recent_weeks)
-    dx = 9.3
-    dy = 3.25
-    ox = 556.0
-    oy = 100.0
+    dx, dy = 7.4, 2.65
+    ox, oy = 250.0, 106.0
     max_cal = max((d["count"] for w in recent_weeks for d in w), default=1) or 1
 
-    # Compute 3D beveled obsidian baseplate corners around the 24x7 grid
     def iso_pt(w_f: float, d_f: float) -> tuple[float, float]:
         return (ox + (w_f - d_f) * dx, oy + (w_f + d_f) * dy)
 
-    p_top = iso_pt(-0.7, -0.7)
-    p_right = iso_pt(n_w - 0.3, -0.7)
-    p_bot = iso_pt(n_w - 0.3, 6.7)
-    p_left = iso_pt(-0.7, 6.7)
-    slab_d = 6.5
+    p_top = iso_pt(-0.6, -0.6)
+    p_right = iso_pt(n_w - 0.4, -0.6)
+    p_bot = iso_pt(n_w - 0.4, 6.6)
+    p_left = iso_pt(-0.6, 6.6)
+    slab_d = 4.5
 
     iso_svg = [
-        # Baseplate left & right vertical bevels
-        f'<polygon points="{p_left[0]:.1f},{p_left[1]:.1f} {p_bot[0]:.1f},{p_bot[1]:.1f} {p_bot[0]:.1f},{p_bot[1]+slab_d:.1f} {p_left[0]:.1f},{p_left[1]+slab_d:.1f}" fill="#0B1322" stroke="#192840" stroke-width="0.7"/>',
-        f'<polygon points="{p_right[0]:.1f},{p_right[1]:.1f} {p_bot[0]:.1f},{p_bot[1]:.1f} {p_bot[0]:.1f},{p_bot[1]+slab_d:.1f} {p_right[0]:.1f},{p_right[1]+slab_d:.1f}" fill="#080E1A" stroke="#162338" stroke-width="0.7"/>',
-        f'<polygon points="{p_top[0]:.1f},{p_top[1]:.1f} {p_right[0]:.1f},{p_right[1]:.1f} {p_bot[0]:.1f},{p_bot[1]:.1f} {p_left[0]:.1f},{p_left[1]:.1f}" fill="#0D1626" stroke="#1D2E48" stroke-width="0.8"/>',
+        f'<polygon points="{p_left[0]:.1f},{p_left[1]:.1f} {p_bot[0]:.1f},{p_bot[1]:.1f} {p_bot[0]:.1f},{p_bot[1]+slab_d:.1f} {p_left[0]:.1f},{p_left[1]+slab_d:.1f}" fill="{t["slab_left"]}" stroke="{t["slab_stroke"]}" stroke-width="0.6"/>',
+        f'<polygon points="{p_right[0]:.1f},{p_right[1]:.1f} {p_bot[0]:.1f},{p_bot[1]:.1f} {p_bot[0]:.1f},{p_bot[1]+slab_d:.1f} {p_right[0]:.1f},{p_right[1]+slab_d:.1f}" fill="{t["slab_right"]}" stroke="{t["slab_stroke"]}" stroke-width="0.6"/>',
+        f'<polygon points="{p_top[0]:.1f},{p_top[1]:.1f} {p_right[0]:.1f},{p_right[1]:.1f} {p_bot[0]:.1f},{p_bot[1]:.1f} {p_left[0]:.1f},{p_left[1]:.1f}" fill="{t["slab_top"]}" stroke="{t["slab_stroke"]}" stroke-width="0.7"/>',
     ]
 
     for wi, week in enumerate(recent_weeks):
@@ -964,505 +599,384 @@ def build_metrics_svg(stats: dict) -> str:
             di = int(d["weekday"])
             cnt = int(d["count"])
             px, py = iso_pt(wi, di)
-
             if cnt == 0:
-                h = 1.8
-                c_top, c_left, c_right = "#152135", "#0F1827", "#0B121F"
-                cls = ""
+                h = 1.4
+                c_top, c_left, c_right = em[0], t["slab_left"], t["slab_right"]
             else:
                 ratio = math.sqrt(cnt / max_cal)
-                h = 5.5 + ratio * 24.5
+                h = 4.5 + ratio * 20.0
                 if cnt <= 2:
-                    c_top, c_left, c_right, cls = "#196C2E", "#125022", "#0C3A18", ""
+                    c_top, c_left, c_right = em[1], em[1], em[0]
                 elif cnt <= 6:
-                    c_top, c_left, c_right, cls = "#2EA043", "#238636", "#196C2E", ""
+                    c_top, c_left, c_right = em[2], em[1], em[1]
                 elif cnt <= 12:
-                    c_top, c_left, c_right, cls = "#39D353", "#26A641", "#1B7F32", ""
+                    c_top, c_left, c_right = em[3], em[2], em[1]
                 else:
-                    c_top, c_left, c_right, cls = "#6EE7B7", "#39D353", "#26A641", ' class="voxel-peak"'
+                    c_top, c_left, c_right = em[4], em[3], em[2]
 
-            s = 0.85
+            s = 0.84
             tx, ty = dx * s, dy * s
             top_pts = f"{px:.1f},{py-h-ty:.1f} {px+tx:.1f},{py-h:.1f} {px:.1f},{py-h+ty:.1f} {px-tx:.1f},{py-h:.1f}"
             left_pts = f"{px-tx:.1f},{py-h:.1f} {px:.1f},{py-h+ty:.1f} {px:.1f},{py+ty:.1f} {px-tx:.1f},{py:.1f}"
             right_pts = f"{px+tx:.1f},{py-h:.1f} {px:.1f},{py-h+ty:.1f} {px:.1f},{py+ty:.1f} {px+tx:.1f},{py:.1f}"
-
             iso_svg.append(
-                f'<g{cls}>'
-                f'<polygon points="{left_pts}" fill="{c_left}"/>'
-                f'<polygon points="{right_pts}" fill="{c_right}"/>'
+                f'<polygon points="{left_pts}" fill="{c_left}" opacity="0.92"/>'
+                f'<polygon points="{right_pts}" fill="{c_right}" opacity="0.88"/>'
                 f'<polygon points="{top_pts}" fill="{c_top}"/>'
-                f'</g>'
             )
 
-    # Hourly (IST) coding habits with subtle horizontal guide lines
+    # Quadrant 2: Live HTTP Hardening Audit (4 uniform precision rings + clean tabular checklist)
+    r_ring = 23.0
+    circ = 2.0 * math.pi * r_ring
+    gauges = [
+        (536, int(audit.get("transport_score", 100)), f'{int(audit.get("transport_score", 100))}', "TLS / HSTS"),
+        (636, int(audit.get("headers_score", 100)), f'{int(audit.get("headers_score", 100))}', "CSP / COOP"),
+        (736, int(audit.get("disclosure_score", 100)), f'{int(audit.get("disclosure_score", 100))}', "RFC 9116"),
+        (836, 100, "0", "OPEN PORTS"),
+    ]
+    gauge_svg = []
+    for gx, pct, val_txt, lbl in gauges:
+        gy = 104.0
+        dash = circ * (pct / 100.0)
+        gap = circ - dash
+        gauge_svg.append(
+            f'<circle cx="{gx}" cy="{gy}" r="{r_ring}" fill="none" stroke="{t["rule"]}" stroke-width="2.8"/>'
+            f'<circle cx="{gx}" cy="{gy}" r="{r_ring}" fill="none" stroke="{t["ring_stroke"]}" stroke-width="2.8" '
+            f'stroke-linecap="round" stroke-dasharray="{dash:.1f} {gap:.1f}" transform="rotate(-90 {gx} {gy})"/>'
+            f'<text x="{gx}" y="{gy+4.8}" font-family="{FONT_MONO}" font-size="13.5" font-weight="700" fill="{t["ink"]}" text-anchor="middle">{esc(val_txt)}</text>'
+            f'<text x="{gx}" y="{gy+41}" font-family="{FONT_MONO}" font-size="8.2" font-weight="500" fill="{t["muted"]}" text-anchor="middle" letter-spacing="0.8">{esc(lbl)}</text>'
+        )
+
+    checks = [
+        ("HSTS Preload", audit.get("hsts_preload", True)),
+        ("CSP Strict", audit.get("csp", True)),
+        ("COOP Origin", audit.get("coop", True)),
+        ("CORP Origin", audit.get("corp", True)),
+        ("X-Frame DENY", audit.get("xfo", True)),
+        ("NoSniff", audit.get("nosniff", True)),
+        ("Permissions", audit.get("permissions", True)),
+        ("security.txt", audit.get("security_txt", True)),
+    ]
+    checks_svg = []
+    col_xs = [498, 597, 694, 790]
+    for idx, (lbl, ok) in enumerate(checks):
+        cx = col_xs[idx % 4]
+        cy = 176 + (idx // 4) * 21
+        cc = t["check"] if ok else t["warn"]
+        mk = "✓" if ok else "!"
+        checks_svg.append(
+            f'<text x="{cx}" y="{cy}" font-family="{FONT_MONO}" font-size="8.4" fill="{t["ink_sec"]}">'
+            f'<tspan fill="{cc}" font-weight="700">{mk}</tspan> {esc(lbl)}</text>'
+        )
+
+    # Quadrant 3: Commit Cadence (IST) & Weekday Distribution
     hours = stats.get("hour_counts", [0] * 24)
     max_hr = max(hours) or 1
     peak_hr = hours.index(max_hr)
+    base_y = 354.0
+    max_h = 78.0
     hr_svg = []
-    chart_base_y = 358.0
-    chart_max_h = 84.0
     for frac in (0.5, 1.0):
-        gy = chart_base_y - chart_max_h * frac
-        hr_svg.append(f'<line x1="40" y1="{gy:.1f}" x2="338" y2="{gy:.1f}" stroke="#121D2E" stroke-width="0.8" stroke-dasharray="3 4"/>')
+        gy = base_y - max_h * frac
+        hr_svg.append(f'<line x1="24" y1="{gy:.1f}" x2="310" y2="{gy:.1f}" stroke="{t["rule"]}" stroke-width="0.75" stroke-dasharray="2 4"/>')
 
     for h_idx, val in enumerate(hours):
-        bx = 42.0 + h_idx * 12.2
-        bh = max(3.0, (val / max_hr) * chart_max_h) if val > 0 else 2.5
-        by = chart_base_y - bh
-        fill = "#162133" if val == 0 else ("#39D353" if val >= max_hr * 0.7 else ("#22D3EE" if val >= max_hr * 0.35 else "#26A641"))
-        hr_svg.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="7.8" height="{bh:.1f}" rx="3.2" fill="{fill}"/>')
-        if val > 0 and (val >= max_hr * 0.45 or val == max_hr):
-            hr_svg.append(f'<text x="{bx+3.9:.1f}" y="{by-4:.1f}" font-family="{FONT_MONO}" font-size="7.5" font-weight="700" fill="{fill}" text-anchor="middle">{val}</text>')
-        if h_idx % 3 == 0 or h_idx == 23:
-            hr_svg.append(f'<text x="{bx+3.9:.1f}" y="371" font-family="{FONT_MONO}" font-size="8" fill="#5D728E" text-anchor="middle">{h_idx:02d}</text>')
+        bx = 26.0 + h_idx * 11.8
+        bh = max(2.5, (val / max_hr) * max_h) if val > 0 else 2.0
+        by = base_y - bh
+        if val == 0:
+            fill = t["bar_empty"]
+        elif val >= max_hr * 0.7:
+            fill = t["signal"]
+        else:
+            fill = t["bar_muted"]
+        hr_svg.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="6.5" height="{bh:.1f}" rx="1.2" fill="{fill}"/>')
+        if val > 0 and val >= max_hr * 0.65:
+            hr_svg.append(f'<text x="{bx+3.25:.1f}" y="{by-4:.1f}" font-family="{FONT_MONO}" font-size="7.5" font-weight="600" fill="{t["ink_sec"]}" text-anchor="middle">{val}</text>')
+        if h_idx % 4 == 0 or h_idx == 23:
+            hr_svg.append(f'<text x="{bx+3.25:.1f}" y="368" font-family="{FONT_MONO}" font-size="7.8" fill="{t["muted"]}" text-anchor="middle">{h_idx:02d}</text>')
 
     wd_labels = ["S", "M", "T", "W", "T", "F", "S"]
     wd_counts = stats.get("weekday_counts", [0] * 7)
     max_wd = max(wd_counts) or 1
     wd_svg = []
     for wi, val in enumerate(wd_counts):
-        bx = 362.0 + wi * 20.0
-        bh = max(3.5, (val / max_wd) * chart_max_h) if val > 0 else 2.5
-        by = chart_base_y - bh
-        fill = "#39D353" if val == max_wd else ("#26A641" if val >= max_wd * 0.4 else ("#1B6E36" if val > 0 else "#162133"))
-        wd_svg.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="11" height="{bh:.1f}" rx="3.8" fill="{fill}"/>')
+        bx = 342.0 + wi * 17.2
+        bh = max(2.5, (val / max_wd) * max_h) if val > 0 else 2.0
+        by = base_y - bh
+        fill = t["signal"] if val == max_wd else (t["bar_muted"] if val > 0 else t["bar_empty"])
+        wd_svg.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="9" height="{bh:.1f}" rx="1.2" fill="{fill}"/>')
         if val > 0:
-            wd_svg.append(f'<text x="{bx+5.5:.1f}" y="{by-4:.1f}" font-family="{FONT_MONO}" font-size="7.5" font-weight="700" fill="#9FB0C7" text-anchor="middle">{val}</text>')
-        wd_svg.append(f'<text x="{bx+5.5:.1f}" y="371" font-family="{FONT_MONO}" font-size="8.5" fill="#697D96" text-anchor="middle">{wd_labels[wi]}</text>')
+            wd_svg.append(f'<text x="{bx+4.5:.1f}" y="{by-4:.1f}" font-family="{FONT_MONO}" font-size="7.4" fill="{t["muted"]}" text-anchor="middle">{val}</text>')
+        wd_svg.append(f'<text x="{bx+4.5:.1f}" y="368" font-family="{FONT_MONO}" font-size="8" fill="{t["muted"]}" text-anchor="middle">{wd_labels[wi]}</text>')
 
-    langs = stats.get("languages", [])
-    top5 = langs[:5]
-    lang_bars_svg = []
-    bar_max_w = 198.0
-    for li, lang in enumerate(top5):
-        ly = 270 + li * 21.5
-        bw = max(6.0, (lang["pct"] / 100.0) * bar_max_w)
-        col = lang["color"]
-        lang_bars_svg.append(
-            f'<circle cx="546" cy="{ly-3.5:.1f}" r="3.2" fill="{col}"/>'
-            f'<text x="556" y="{ly:.1f}" font-family="{FONT_SANS}" font-size="10.5" font-weight="600" fill="#DCE6F2">{esc(lang["name"])}</text>'
-            f'<rect x="630" y="{ly-8.5:.1f}" width="{bar_max_w}" height="8.5" rx="4.2" fill="#131D2E"/>'
-            f'<rect x="630" y="{ly-8.5:.1f}" width="{bw:.1f}" height="8.5" rx="4.2" fill="{col}"/>'
-            f'<text x="862" y="{ly:.1f}" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="#8EA3BF" text-anchor="end">{lang["pct"]:.1f}%</text>'
+    # Quadrant 4: Codebase Language Distribution
+    langs = stats.get("languages", [])[:8]
+    bar_x, bar_w, bar_y = 498.0, 380.0, 252.0
+    total_pct = sum(l["pct"] for l in langs) or 100.0
+    seg_svg = []
+    cur_x = bar_x
+    for li, lang in enumerate(langs):
+        sw = max(3.0, (lang["pct"] / total_pct) * (bar_w - max(0, len(langs) - 1) * 1.8))
+        if li == len(langs) - 1:
+            sw = max(3.0, bar_x + bar_w - cur_x)
+        elif cur_x + sw > bar_x + bar_w:
+            sw = max(2.0, bar_x + bar_w - cur_x)
+        seg_svg.append(f'<rect x="{cur_x:.1f}" y="{bar_y}" width="{sw:.1f}" height="7" rx="1.2" fill="{lang["color"]}"/>')
+        cur_x += sw + 1.8
+
+    lang_rows = []
+    for li, lang in enumerate(langs[:8]):
+        col_i = li % 2
+        row_i = li // 2
+        lx = 498 if col_i == 0 else 700
+        rx = 676 if col_i == 0 else 878
+        ly = 285 + row_i * 24
+        lang_rows.append(
+            f'<rect x="{lx}" y="{ly-7}" width="6.5" height="6.5" rx="1" fill="{lang["color"]}"/>'
+            f'<text x="{lx+14}" y="{ly}" font-family="{FONT_SANS}" font-size="10.5" fill="{t["ink"]}">{esc(lang["name"])}</text>'
+            f'<text x="{rx}" y="{ly}" font-family="{FONT_MONO}" font-size="9.5" fill="{t["ink_sec"]}" text-anchor="end">{lang["pct"]:.1f}%</text>'
+            f'<line x1="{lx}" y1="{ly+7}" x2="{rx}" y2="{ly+7}" stroke="{t["rule"]}" stroke-width="0.75"/>'
         )
 
-    spec_x, spec_w, spec_y = 28.0, 844.0, 408.0
-    shown_langs = langs[:7]
-    total_pct = sum(l["pct"] for l in shown_langs) or 100.0
-    seg_svg, leg_svg = [], []
-    cur_x, leg_x = spec_x, 28.0
-    for li, lang in enumerate(shown_langs):
-        sw = max(4.0, (lang["pct"] / total_pct) * (spec_w - max(0, len(shown_langs) - 1) * 2.0))
-        if li == len(shown_langs) - 1:
-            sw = max(4.0, spec_x + spec_w - cur_x)
-        elif cur_x + sw > spec_x + spec_w:
-            sw = max(2.0, spec_x + spec_w - cur_x)
-        seg_svg.append(f'<rect x="{cur_x:.1f}" y="{spec_y}" width="{sw:.1f}" height="9" rx="3.5" fill="{lang["color"]}"/>')
-        cur_x += sw + 2.0
-        lbl = f'{lang["name"]} {lang["pct"]:.1f}%'
-        leg_svg.append(
-            f'<circle cx="{leg_x+4:.1f}" cy="434" r="3.3" fill="{lang["color"]}"/>'
-            f'<text x="{leg_x+12:.1f}" y="437.5" font-family="{FONT_MONO}" font-size="9.2" fill="#8B9EB7">{esc(lbl)}</text>'
-        )
-        leg_x += 22 + len(lbl) * 6.05
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Engineering Telemetry and Live Domain Posture">
+  <rect width="{W}" height="{H}" rx="4" fill="{t["bg"]}"/>
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Live GitHub Metrics and 3D Isometric Calendar">
-  <defs>
-    <linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060A12"/>
-      <stop offset="100%" stop-color="#0B111E"/>
-    </linearGradient>
-    <pattern id="mgrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#101B2D" stroke-width="0.75"/>
-    </pattern>
-  </defs>
-  <style>
-    @keyframes pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.45; }} }}
-    @keyframes vGlow {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
-    .m-led {{ animation: pulse 2.2s ease-in-out infinite; }}
-    .voxel-peak {{ animation: vGlow 2.4s ease-in-out infinite; }}
-  </style>
+  <!-- Header Bar -->
+  <text x="24" y="22" font-family="{FONT_MONO}" font-size="10" font-weight="600" fill="{t["ink"]}" letter-spacing="1.5">
+    <tspan fill="{t["signal"]}" font-weight="700">01</tspan>  ENGINEERING TELEMETRY &amp; LIVE DOMAIN POSTURE
+  </text>
+  <text x="876" y="22" font-family="{FONT_MONO}" font-size="8.8" fill="{t["muted"]}" text-anchor="end" letter-spacing="0.8">AUTO-SYNCED {esc(stats["updated_utc"])} UTC</text>
+  <line x1="0" y1="34" x2="{W}" y2="34" stroke="{t["rule"]}" stroke-width="1"/>
 
-  <rect width="{W}" height="{H}" rx="12" fill="url(#mbg)"/>
-  <rect width="{W}" height="{H}" rx="12" fill="url(#mgrid)" opacity="0.5"/>
+  <!-- Structural Grid Dividers -->
+  <line x1="476" y1="34" x2="476" y2="{H}" stroke="{t["rule"]}" stroke-width="1"/>
+  <line x1="0" y1="216" x2="{W}" y2="216" stroke="{t["rule"]}" stroke-width="1"/>
 
-  <circle cx="32" cy="24" r="3.5" fill="#38BDF8" class="m-led"/>
-  <text x="45" y="28" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="#E6EEF8" letter-spacing="1.8">TELEMETRY // LIVE GITHUB METRICS &amp; CODING HABITS</text>
-  <text x="726" y="28" font-family="{FONT_MONO}" font-size="9" fill="#647892" text-anchor="end">LAST 12D</text>
-  {''.join(led12)}
-  <line x1="24" y1="42" x2="876" y2="42" stroke="#182436" stroke-width="1"/>
-
-  <rect x="24" y="54" width="414" height="162" rx="10" fill="#0A101C" stroke="#19263A" stroke-width="1"/>
-  <text x="40" y="77" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#38BDF8" letter-spacing="1.4">ACCOUNT &amp; ACTIVITY OVERVIEW</text>
-  <text x="424" y="77" font-family="{FONT_MONO}" font-size="8.5" fill="#5D728E" text-anchor="end">SYNCED {esc(stats["updated_utc"])}</text>
-  {''.join(stats_svg)}
-
-  <rect x="450" y="54" width="426" height="162" rx="10" fill="#0A101C" stroke="#19263A" stroke-width="1"/>
-  <text x="466" y="77" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#39D353" letter-spacing="1.4">3D ISOMETRIC CONTRIBUTIONS</text>
-  <text x="860" y="77" font-family="{FONT_MONO}" font-size="8.5" fill="#7D91AA" text-anchor="end">24 WEEKS  ·  STREAK {stats["current_streak"]}D</text>
+  <!-- Quadrant 1: Contribution Topology -->
+  <text x="24" y="56" font-family="{FONT_MONO}" font-size="8.8" font-weight="600" fill="{t["ink_sec"]}" letter-spacing="1.2">CONTRIBUTION TOPOLOGY · 24W</text>
+  <text x="456" y="56" font-family="{FONT_MONO}" font-size="8.2" fill="{t["muted"]}" text-anchor="end">{esc(f"PEAK {stats['max_day_count']}/D · STREAK {stats['current_streak']}D (BEST {stats['best_streak']}D)" if stats['current_streak'] > 0 else f"PEAK {stats['max_day_count']}/D · {stats['active_days']}D ACTIVE (BEST {stats['best_streak']}D)")}</text>
+  {''.join(q1_meta)}
   <g>{''.join(iso_svg)}</g>
-  <text x="466" y="203" font-family="{FONT_MONO}" font-size="8" fill="#5D728E">Less</text>
-  <rect x="491" y="196" width="8" height="8" rx="1.8" fill="#152135"/>
-  <rect x="502" y="196" width="8" height="8" rx="1.8" fill="#196C2E"/>
-  <rect x="513" y="196" width="8" height="8" rx="1.8" fill="#2EA043"/>
-  <rect x="524" y="196" width="8" height="8" rx="1.8" fill="#39D353"/>
-  <rect x="535" y="196" width="8" height="8" rx="1.8" fill="#6EE7B7"/>
-  <text x="549" y="203" font-family="{FONT_MONO}" font-size="8" fill="#5D728E">More</text>
+  <text x="24" y="202" font-family="{FONT_MONO}" font-size="7.8" fill="{t["muted"]}">Less</text>
+  <rect x="48" y="195.5" width="7" height="7" rx="1" fill="{em[0]}" stroke="{t["border"]}" stroke-width="0.5"/>
+  <rect x="58" y="195.5" width="7" height="7" rx="1" fill="{em[1]}"/>
+  <rect x="68" y="195.5" width="7" height="7" rx="1" fill="{em[2]}"/>
+  <rect x="78" y="195.5" width="7" height="7" rx="1" fill="{em[3]}"/>
+  <rect x="88" y="195.5" width="7" height="7" rx="1" fill="{em[4]}"/>
+  <text x="100" y="202" font-family="{FONT_MONO}" font-size="7.8" fill="{t["muted"]}">More</text>
 
-  <rect x="24" y="228" width="492" height="156" rx="10" fill="#0A101C" stroke="#19263A" stroke-width="1"/>
-  <text x="42" y="250" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#39D353" letter-spacing="1.2">COMMIT ACTIVITY / HOUR (IST)</text>
-  <text x="336" y="250" font-family="{FONT_MONO}" font-size="8.5" fill="#7D91AA" text-anchor="end">PEAK {peak_hr:02d}:00 IST</text>
-  <line x1="40" y1="358.5" x2="338" y2="358.5" stroke="#1A273B" stroke-width="1"/>
+  <!-- Quadrant 2: Live HTTP Hardening Audit -->
+  <text x="498" y="56" font-family="{FONT_MONO}" font-size="8.8" font-weight="600" fill="{t["ink_sec"]}" letter-spacing="1.2">LIVE HTTP HARDENING AUDIT</text>
+  <text x="878" y="56" font-family="{FONT_MONO}" font-size="8.2" fill="{t["muted"]}" text-anchor="end">SARTHAKDEODHAR.IN · {http_status} OK</text>
+  {''.join(gauge_svg)}
+  <line x1="498" y1="158" x2="878" y2="158" stroke="{t["rule"]}" stroke-width="0.8"/>
+  {''.join(checks_svg)}
+
+  <!-- Quadrant 3: Commit Cadence (IST) & Weekday -->
+  <text x="24" y="238" font-family="{FONT_MONO}" font-size="8.8" font-weight="600" fill="{t["ink_sec"]}" letter-spacing="1.2">HOURLY CADENCE (IST)</text>
+  <text x="310" y="238" font-family="{FONT_MONO}" font-size="8.2" fill="{t["muted"]}" text-anchor="end">PEAK {peak_hr:02d}:00</text>
+  <line x1="24" y1="354.5" x2="310" y2="354.5" stroke="{t["border"]}" stroke-width="0.9"/>
   {''.join(hr_svg)}
 
-  <line x1="349" y1="242" x2="349" y2="372" stroke="#172336" stroke-width="1"/>
-  <text x="362" y="250" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#38BDF8" letter-spacing="1.2">BY WEEKDAY</text>
-  <line x1="360" y1="358.5" x2="500" y2="358.5" stroke="#1A273B" stroke-width="1"/>
+  <line x1="326" y1="230" x2="326" y2="370" stroke="{t["rule"]}" stroke-width="1"/>
+  <text x="342" y="238" font-family="{FONT_MONO}" font-size="8.8" font-weight="600" fill="{t["ink_sec"]}" letter-spacing="1.2">BY WEEKDAY</text>
+  <line x1="340" y1="354.5" x2="462" y2="354.5" stroke="{t["border"]}" stroke-width="0.9"/>
   {''.join(wd_svg)}
 
-  <rect x="528" y="228" width="348" height="156" rx="10" fill="#0A101C" stroke="#19263A" stroke-width="1"/>
-  <text x="544" y="250" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="#38BDF8" letter-spacing="1.4">LANGUAGE ACTIVITY</text>
-  <text x="862" y="250" font-family="{FONT_MONO}" font-size="8.5" fill="#5D728E" text-anchor="end">CODEBASE SHARE</text>
-  {''.join(lang_bars_svg)}
-
-  <text x="28" y="402" font-family="{FONT_MONO}" font-size="8.5" font-weight="600" fill="#647892" letter-spacing="1.4">MOST USED LANGUAGES SPECTRUM</text>
+  <!-- Quadrant 4: Language Distribution -->
+  <text x="498" y="238" font-family="{FONT_MONO}" font-size="8.8" font-weight="600" fill="{t["ink_sec"]}" letter-spacing="1.2">LANGUAGE DISTRIBUTION</text>
+  <text x="878" y="238" font-family="{FONT_MONO}" font-size="8.2" fill="{t["muted"]}" text-anchor="end">EXCL. PROFILE REPO</text>
   {''.join(seg_svg)}
-  {''.join(leg_svg)}
+  {''.join(lang_rows)}
 
-  <rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="11.5" fill="none" stroke="#1C2B42" stroke-width="1.5"/>
+  <rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="4" fill="none" stroke="{t["border"]}" stroke-width="1"/>
 </svg>'''
 
 
 # ---------------------------------------------------------------------------
-# 5. BESPOKE PROJECT DOSSIER CARDS (Custom Vector Icons + Live Repo Dates)
+# MODULE C: Clean Editorial Section Headers (900x36)
 # ---------------------------------------------------------------------------
-def project_icon(kind: str, col: str) -> str:
-    """Returns crisp 20x20 custom vector emblem paths centered in a 28x28 icon box."""
-    if kind == "warp":
-        # Encrypted P2P nodes + shield link
-        return (
-            f'<circle cx="7" cy="14" r="3.2" fill="none" stroke="{col}" stroke-width="1.6"/>'
-            f'<circle cx="21" cy="14" r="3.2" fill="none" stroke="{col}" stroke-width="1.6"/>'
-            f'<line x1="10.2" y1="14" x2="17.8" y2="14" stroke="{col}" stroke-width="1.6" stroke-dasharray="2 1.5"/>'
-            f'<path d="M 14 6 L 17 7.6 L 17 10.6 C 17 12.2 15.6 13.1 14 13.6 C 12.4 13.1 11 12.2 11 10.6 L 11 7.6 Z" fill="{col}" fill-opacity="0.25" stroke="{col}" stroke-width="1.2"/>'
-        )
-    if kind == "ghost":
-        # Stego pixel matrix + hidden payload core
-        return (
-            f'<rect x="6" y="6" width="16" height="16" rx="2.5" fill="none" stroke="{col}" stroke-width="1.4"/>'
-            f'<rect x="9.5" y="9.5" width="3.5" height="3.5" rx="0.6" fill="{col}"/>'
-            f'<rect x="15" y="9.5" width="3.5" height="3.5" rx="0.6" fill="{col}" opacity="0.45"/>'
-            f'<rect x="9.5" y="15" width="3.5" height="3.5" rx="0.6" fill="{col}" opacity="0.45"/>'
-            f'<rect x="15" y="15" width="3.5" height="3.5" rx="0.6" fill="{col}"/>'
-        )
-    if kind == "dotcalm":
-        # Zero-port shield cloud tunnel
-        return (
-            f'<path d="M 14 6 L 21 8.8 L 21 14.5 C 21 18.6 17.8 21.2 14 22.4 C 10.2 21.2 7 18.6 7 14.5 L 7 8.8 Z" fill="{col}" fill-opacity="0.18" stroke="{col}" stroke-width="1.5"/>'
-            f'<rect x="11.5" y="13" width="5" height="4.2" rx="1" fill="{col}"/>'
-            f'<path d="M 12.5 13 L 12.5 11.4 A 1.5 1.5 0 0 1 15.5 11.4 L 15.5 13" fill="none" stroke="{col}" stroke-width="1.3"/>'
-        )
-    if kind == "citadel":
-        # Offline mesh radio beacon
-        return (
-            f'<circle cx="14" cy="14" r="2.3" fill="{col}"/>'
-            f'<path d="M 9.8 10.2 A 5.8 5.8 0 0 0 9.8 17.8 M 18.2 10.2 A 5.8 5.8 0 0 1 18.2 17.8" fill="none" stroke="{col}" stroke-width="1.5" stroke-linecap="round"/>'
-            f'<path d="M 7.1 7.8 A 9.4 9.4 0 0 0 7.1 20.2 M 20.9 7.8 A 9.4 9.4 0 0 1 20.9 20.2" fill="none" stroke="{col}" stroke-width="1.2" opacity="0.6" stroke-linecap="round"/>'
-        )
-    if kind == "os":
-        # CPU chip + scheduling bars
-        return (
-            f'<rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="{col}" fill-opacity="0.16" stroke="{col}" stroke-width="1.5"/>'
-            f'<path d="M 11.5 5.5 V 8.5 M 16.5 5.5 V 8.5 M 11.5 19.5 V 22.5 M 16.5 19.5 V 22.5 M 5.5 11.5 H 8.5 M 5.5 16.5 H 8.5 M 19.5 11.5 H 22.5 M 19.5 16.5 H 22.5" stroke="{col}" stroke-width="1.3" stroke-linecap="round"/>'
-            f'<rect x="11" y="11" width="6" height="6" rx="1" fill="{col}"/>'
-        )
-    if kind == "traffic":
-        # 3-lamp RL traffic signal
-        return (
-            f'<rect x="9.5" y="5.5" width="9" height="17" rx="3" fill="{col}" fill-opacity="0.12" stroke="{col}" stroke-width="1.4"/>'
-            f'<circle cx="14" cy="9.5" r="1.7" fill="#FF3358"/>'
-            f'<circle cx="14" cy="14" r="1.7" fill="#F59E0B"/>'
-            f'<circle cx="14" cy="18.5" r="1.7" fill="#39D353"/>'
-        )
-    if kind == "algo":
-        # Code brackets + complexity trace
-        return (
-            f'<path d="M 10.5 9.5 L 6.8 14 L 10.5 18.5 M 17.5 9.5 L 21.2 14 L 17.5 18.5" fill="none" stroke="{col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<line x1="15.2" y1="8.5" x2="12.8" y2="19.5" stroke="{col}" stroke-width="1.4" stroke-linecap="round"/>'
-        )
-    # docintel: offline locked document
-    return (
-        f'<path d="M 9 6 H 16.5 L 20 9.5 V 22 H 9 Z" fill="{col}" fill-opacity="0.14" stroke="{col}" stroke-width="1.4" stroke-linejoin="round"/>'
-        f'<line x1="11.5" y1="13" x2="17.5" y2="13" stroke="{col}" stroke-width="1.3" stroke-linecap="round"/>'
-        f'<line x1="11.5" y1="16.5" x2="16" y2="16.5" stroke="{col}" stroke-width="1.3" stroke-linecap="round"/>'
-    )
+def build_section_svg(num: str, title: str, right_hint: str, t: dict) -> str:
+    W, H = 900, 36
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}">
+  <line x1="0" y1="4" x2="{W}" y2="4" stroke="{t["border"]}" stroke-width="1"/>
+  <rect x="0" y="4" width="28" height="2" fill="{t["signal"]}"/>
+  <text x="2" y="26" font-family="{FONT_MONO}" font-size="10.2" font-weight="600" fill="{t["ink"]}" letter-spacing="1.6">
+    <tspan fill="{t["signal"]}" font-weight="700">{esc(num)}</tspan>  /  {esc(title)}
+  </text>
+  <text x="898" y="26" font-family="{FONT_MONO}" font-size="8.5" fill="{t["muted"]}" text-anchor="end" letter-spacing="1">{esc(right_hint)}</text>
+</svg>'''
 
 
-def build_project_card_svg(op_code: str, category: str, title: str, lines: list[str], tags: list[str], accent: str, meta_right: str, icon_kind: str, compact: bool = False) -> str:
-    W = 440
-    H = 104 if compact else 158
-
-    pills_svg = []
-    px = 20.0
-    py = H - 32.0
-    for t in tags:
-        p_svg, pw = pill(px, py, t, accent, bg_op=0.10, font_size=8.5, dot=False, height=21.0)
-        pills_svg.append(p_svg)
-        px += pw + 6.5
+# ---------------------------------------------------------------------------
+# MODULE D: Clickable Project Datasheet Plates (442x146 flagship / 442x98 compact)
+# ---------------------------------------------------------------------------
+def build_project_card_svg(num: str, category: str, title: str, lines: list[str], spec: str, meta_right: str, t: dict, compact: bool = False) -> str:
+    W = 442
+    H = 98 if compact else 146
 
     desc_svg = []
     for idx, ln in enumerate(lines):
-        dy = (64 if compact else 81) + idx * 17.5
-        desc_svg.append(f'<text x="20" y="{dy}" font-family="{FONT_SANS}" font-size="11.4" fill="#93A6BF">{esc(ln)}</text>')
+        dy = (72 if compact else 77) + idx * 17.5
+        desc_svg.append(f'<text x="18" y="{dy}" font-family="{FONT_SANS}" font-size="11.3" fill="{t["ink_sec"]}">{esc(ln)}</text>')
 
-    icon_y = 28 if compact else 36
-    title_x = 56
-    title_y = 47 if compact else 56
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}">
-  <defs>
-    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#070C15"/>
-      <stop offset="100%" stop-color="#0C1322"/>
-    </linearGradient>
-    <linearGradient id="glint" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{accent}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{accent}" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="{accent}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <style>
-    @keyframes cled {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
-    .c-led {{ animation: cled 2.6s ease-in-out infinite; }}
-  </style>
-
-  <rect width="{W}" height="{H}" rx="11" fill="url(#cbg)"/>
-  <rect x="0" y="14" width="3.5" height="{H-28}" rx="1.75" fill="{accent}"/>
-  <rect x="20" y="0" width="220" height="1.6" fill="url(#glint)" opacity="0.6"/>
-
-  <circle cx="23" cy="21" r="2.9" fill="{accent}" class="c-led"/>
-  <text x="33" y="24.5" font-family="{FONT_MONO}" font-size="8.8" font-weight="700" fill="{accent}" letter-spacing="1.2">{esc(op_code)} // {esc(category)}</text>
-  <text x="{W-18}" y="24.5" font-family="{FONT_MONO}" font-size="8.6" fill="#6D829E" text-anchor="end">{esc(meta_right)}  <tspan fill="{accent}" font-weight="700">↗</tspan></text>
-
-  <!-- Custom project vector badge -->
-  <g transform="translate(20, {icon_y})">
-    <rect width="28" height="28" rx="7" fill="{accent}" fill-opacity="0.11" stroke="{accent}" stroke-opacity="0.38" stroke-width="1"/>
-    {project_icon(icon_kind, accent)}
-  </g>
-
-  <text x="{title_x}" y="{title_y}" font-family="{FONT_SANS}" font-size="{15.2 if compact else 16.8}" font-weight="700" fill="#F0F6FC">{esc(title)}</text>
-  {''.join(desc_svg)}
-  {''.join(pills_svg)}
-
-  <rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="10.5" fill="none" stroke="#1C2B42" stroke-width="1.3"/>
-</svg>'''
-
-
-# ---------------------------------------------------------------------------
-# 6. MULTI-COLOR CYBER ARSENAL & CREDENTIALS MATRIX (900x374)
-# ---------------------------------------------------------------------------
-def build_arsenal_svg() -> str:
-    W, H = 900, 376
-    domains = [
-        (
-            "01 // OFFENSIVE & RECON", "#FF3358", "crosshair",
-            [
-                ("Subfinder", "#38BDF8"), ("dnsx", "#22D3EE"), ("httpx", "#A78BFA"),
-                ("Naabu", "#FF3358"), ("Nmap", "#F43F5E"), ("Nikto", "#FB7185"),
-                ("Gobuster", "#F59E0B"), ("wafw00f", "#F97316"), ("Katana", "#39D353"),
-                ("WhatWeb", "#2DD4BF"), ("MITRE ATT&CK", "#FF3358"), ("OWASP · PTES", "#E879F9"),
-            ],
-        ),
-        (
-            "02 // NETWORKS & HARDENING", "#38BDF8", "shield",
-            [
-                ("Kali & Ubuntu", "#38BDF8"), ("TCP/IP · DNS", "#22D3EE"), ("Cloudflare Tunnels", "#F97316"),
-                ("WebRTC · E2EE", "#39D353"), ("AES-256-GCM", "#A78BFA"), ("WebAuthn · 2FA", "#F59E0B"),
-                ("Docker", "#0EA5E9"), ("TrueNAS SCALE", "#2DD4BF"),
-            ],
-        ),
-        (
-            "03 // LANGUAGES & BACKEND", "#39D353", "code",
-            [
-                ("Python", "#3B82F6"), ("JavaScript", "#F1E05A"), ("TypeScript", "#38BDF8"),
-                ("Java", "#F59E0B"), ("C / C++", "#F43F5E"), ("SQL", "#A78BFA"),
-                ("Bash / Shell", "#39D353"), ("React", "#22D3EE"), ("Node.js", "#4ADE80"),
-                ("FastAPI", "#10B981"), ("SQLite", "#60A5FA"),
-            ],
-        ),
-        (
-            "04 // CLOUD, AI & LABS", "#A78BFA", "cloud",
-            [
-                ("Local LLMs (Gemma)", "#A78BFA"), ("AWS Bedrock", "#F59E0B"), ("CF Workers", "#F97316"),
-                ("Firebase", "#FBBF24"), ("PyTorch", "#FB7185"), ("DVWA · TryHackMe", "#FF3358"),
-                ("Git & CodeQL", "#38BDF8"), ("IBM watsonx", "#60A5FA"),
-            ],
-        ),
-    ]
-
-    def domain_icon(kind: str, col: str) -> str:
-        if kind == "crosshair":
-            return f'<circle cx="7" cy="7" r="5" fill="none" stroke="{col}" stroke-width="1.3"/><line x1="7" y1="0.5" x2="7" y2="13.5" stroke="{col}" stroke-width="1.1"/><line x1="0.5" y1="7" x2="13.5" y2="7" stroke="{col}" stroke-width="1.1"/>'
-        if kind == "shield":
-            return f'<path d="M 7 1 L 12.5 3.2 V 7.5 C 12.5 10.6 9.9 12.6 7 13.5 C 4.1 12.6 1.5 10.6 1.5 7.5 V 3.2 Z" fill="{col}" fill-opacity="0.18" stroke="{col}" stroke-width="1.3"/>'
-        if kind == "code":
-            return f'<path d="M 4.5 3.5 L 1.2 7 L 4.5 10.5 M 9.5 3.5 L 12.8 7 L 9.5 10.5" fill="none" stroke="{col}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'
-        return f'<path d="M 3.5 10.5 H 10.8 A 2.4 2.4 0 0 0 11 5.8 A 3.4 3.4 0 0 0 4.5 4.8 A 2.8 2.8 0 0 0 3.5 10.5 Z" fill="{col}" fill-opacity="0.18" stroke="{col}" stroke-width="1.3"/>'
-
-    panels = []
-    coords = [(24, 54), (456, 54), (24, 190), (456, 190)]
-    pw_box, ph_box = 420, 124
-
-    for (title, col, icon_k, items), (bx, by) in zip(domains, coords):
-        chips = []
-        cx = bx + 14.0
-        cy = by + 35.0
-        max_x = bx + pw_box - 12.0
-        for label, item_col in items:
-            est_w = 16.0 + len(label) * 5.6 + 10.0
-            if cx + est_w > max_x:
-                cx = bx + 14.0
-                cy += 27.5
-            c_svg, cw = pill(cx, cy, label, item_col, bg_op=0.10, font_size=8.6, dot=True, height=21.5)
-            chips.append(c_svg)
-            cx += cw + 6.0
-
-        panels.append(
-            f'<g>'
-            f'<rect x="{bx}" y="{by}" width="{pw_box}" height="{ph_box}" rx="10" fill="#0A101C" stroke="#19263A" stroke-width="1"/>'
-            f'<rect x="{bx}" y="{by}" width="{pw_box}" height="2.4" rx="1.2" fill="{col}" opacity="0.88"/>'
-            f'<g transform="translate({bx+14}, {by+11})">{domain_icon(icon_k, col)}</g>'
-            f'<text x="{bx+34}" y="{by+22}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{col}" letter-spacing="1.4">{esc(title)}</text>'
-            f'{"".join(chips)}'
-            f'</g>'
-        )
-
-    # Bottom verified credentials & honors bar (horizontally centered inside x=24..876)
-    creds = [
-        ("DEEPCYTES UK · DC-311", "#FF3358"),
-        ("MIT-WPU CSE · 9.67 CGPA", "#38BDF8"),
-        ("AWS AI BHARAT · PHASE 2", "#F59E0B"),
-        ("MCKINSEY FORWARD", "#A78BFA"),
-        ("HACKERRANK 5★ C++ & PS", "#39D353"),
-    ]
-    cred_gap = 12.0
-    cred_widths = [max(44.0, 18.0 + len(clbl) * (8.3 * 0.62) + 10.0) for clbl, _ in creds]
-    total_cw = sum(cred_widths) + cred_gap * (len(creds) - 1)
-    crx = 24.0 + (852.0 - total_cw) / 2.0
-    cred_svg = []
-    for clbl, ccol in creds:
-        p_s, pw = pill(crx, 333, clbl, ccol, bg_op=0.11, font_size=8.3, dot=True, height=21.0)
-        cred_svg.append(p_s)
-        crx += pw + cred_gap
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Cyber Arsenal, Mastered Stack and Credentials">
-  <defs>
-    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060A12"/>
-      <stop offset="100%" stop-color="#0B111E"/>
-    </linearGradient>
-    <pattern id="agrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#101B2D" stroke-width="0.75"/>
-    </pattern>
-  </defs>
-  <style>
-    @keyframes aled {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
-    .a-led {{ animation: aled 2.4s ease-in-out infinite; }}
-  </style>
-
-  <rect width="{W}" height="{H}" rx="12" fill="url(#abg)"/>
-  <rect width="{W}" height="{H}" rx="12" fill="url(#agrid)" opacity="0.5"/>
-
-  <circle cx="32" cy="24" r="3.5" fill="#A78BFA" class="a-led"/>
-  <text x="45" y="28" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="#E6EEF8" letter-spacing="1.8">ARSENAL // MASTERED TOOLS, FRAMEWORKS &amp; CREDENTIALS</text>
-  <text x="872" y="28" font-family="{FONT_MONO}" font-size="9" fill="#647892" text-anchor="end">OFFENSIVE · INFRA · ENGINEERING · AI</text>
-  <line x1="24" y1="42" x2="876" y2="42" stroke="#182436" stroke-width="1"/>
-
-  {''.join(panels)}
-
-  <!-- Verified Credentials Ribbon -->
-  <rect x="24" y="325" width="852" height="37" rx="8" fill="#080D17" stroke="#182538" stroke-width="1"/>
-  {''.join(cred_svg)}
-
-  <rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="11.5" fill="none" stroke="#1C2B42" stroke-width="1.5"/>
-</svg>'''
-
-
-# ---------------------------------------------------------------------------
-# 7. FIELD NOTES, DIVIDERS, COMMS & ANIMATED SIGNAL FOOTER
-# ---------------------------------------------------------------------------
-def build_note_card_svg(num: str, date_str: str, title1: str, title2: str, accent: str) -> str:
-    W, H = 440, 74
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title1)}">
-  <rect width="{W}" height="{H}" rx="9" fill="#080D17" stroke="#1A273C" stroke-width="1.2"/>
-  <rect x="0" y="12" width="3" height="{H-24}" rx="1.5" fill="{accent}"/>
-  <text x="16" y="21" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" fill="{accent}" letter-spacing="1.1">NOTE {esc(num)}  ·  {esc(date_str)}</text>
-  <text x="{W-16}" y="21" font-family="{FONT_MONO}" font-size="8.5" fill="#647892" text-anchor="end">READ WRITEUP <tspan fill="{accent}">↗</tspan></text>
-  <text x="16" y="42" font-family="{FONT_SANS}" font-size="12.2" font-weight="600" fill="#E6EEF8">{esc(title1)}</text>
-  <text x="16" y="59" font-family="{FONT_SANS}" font-size="11.4" fill="#8EA3BF">{esc(title2)}</text>
-</svg>'''
-
-
-def build_divider_svg(num: str, title: str, right_hint: str, accent: str) -> str:
-    W, H = 900, 34
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}">
-  <defs>
-    <linearGradient id="dg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{accent}" stop-opacity="0.82"/>
-      <stop offset="45%" stop-color="#1D2C44" stop-opacity="0.7"/>
-      <stop offset="100%" stop-color="#0D1117" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="10" width="5" height="14" rx="2" fill="{accent}"/>
-  <text x="16" y="21" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{accent}" letter-spacing="1.8">{esc(num)} //</text>
-  <text x="66" y="21" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="#E6EEF8" letter-spacing="1.6">{esc(title)}</text>
-  <line x1="2" y1="31" x2="898" y2="31" stroke="url(#dg)" stroke-width="1.2"/>
-  <text x="896" y="21" font-family="{FONT_MONO}" font-size="9" fill="#5D728E" text-anchor="end" letter-spacing="1">{esc(right_hint)}</text>
-</svg>'''
-
-
-def build_comms_btn_svg(label: str, sub: str, accent: str) -> str:
-    W, H = 172, 46
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">
-  <rect width="{W}" height="{H}" rx="8" fill="#080D17" stroke="#1D2D45" stroke-width="1.2"/>
-  <rect x="0" y="0" width="{W}" height="2.2" rx="1.1" fill="{accent}" opacity="0.88"/>
-  <circle cx="15" cy="18" r="2.8" fill="{accent}"/>
-  <text x="25" y="21.5" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="#F0F6FC" letter-spacing="0.6">{esc(label)}</text>
-  <text x="{W-12}" y="21.5" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{accent}" text-anchor="end">↗</text>
-  <text x="14" y="36.5" font-family="{FONT_MONO}" font-size="8.2" fill="#768BA6">{esc(sub)}</text>
-</svg>'''
-
-
-def build_footer_svg() -> str:
-    W, H = 900, 68
-    wave = (
-        "M 24 22 L 150 22 L 162 22 L 170 11 L 178 33 L 186 7 L 194 29 L 202 22 "
-        "L 420 22 L 432 22 L 440 13 L 448 31 L 456 9 L 464 28 L 472 22 "
-        "L 695 22 L 707 22 L 715 12 L 723 32 L 731 8 L 739 28 L 747 22 L 876 22"
+    title_y = 53 if compact else 56
+    spec_block = (
+        f'<text x="18" y="88" font-family="{FONT_MONO}" font-size="8.6" fill="{t["muted"]}">'
+        f'<tspan fill="{t["muted"]}" font-weight="600">SPEC</tspan>   <tspan fill="{t["ink_sec"]}">{esc(spec)}</tspan></text>'
+        if compact else
+        f'<line x1="0" y1="114" x2="{W}" y2="114" stroke="{t["rule"]}" stroke-width="1"/>'
+        f'<text x="18" y="133" font-family="{FONT_MONO}" font-size="8.8" fill="{t["ink_sec"]}">'
+        f'<tspan fill="{t["muted"]}" font-weight="600">SPEC</tspan>   {esc(spec)}</text>'
     )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Cyber Signal Footer">
-  <defs>
-    <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#060A12"/>
-      <stop offset="50%" stop-color="#0A1120"/>
-      <stop offset="100%" stop-color="#060A12"/>
-    </linearGradient>
-    <linearGradient id="wgrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#FF3358"/>
-      <stop offset="50%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#39D353"/>
-    </linearGradient>
-  </defs>
-  <style>
-    @keyframes sig {{ from {{ stroke-dashoffset: 320; }} to {{ stroke-dashoffset: 0; }} }}
-    .sig-pulse {{ animation: sig 3.8s linear infinite; }}
-  </style>
-  <rect width="{W}" height="{H}" rx="10" fill="url(#fbg)" stroke="#19263A" stroke-width="1.2"/>
-  <path d="{wave}" fill="none" stroke="#162235" stroke-width="1.6"/>
-  <path d="{wave}" fill="none" stroke="url(#wgrad)" stroke-width="1.9" stroke-dasharray="90 230" class="sig-pulse"/>
-  <text x="450" y="52" font-family="{FONT_MONO}" font-size="9.2" fill="#7D91AA" text-anchor="middle" letter-spacing="1.4">
-    CLEAR SKIES &amp; CLEAN LOGS  <tspan fill="#FF3358">//</tspan>  ALL SECURITY TESTING STRICTLY WITHIN AUTHORIZED SCOPE  <tspan fill="#38BDF8">//</tspan>  PUNE, INDIA
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}">
+  <rect width="{W}" height="{H}" rx="4" fill="{t["bg"]}"/>
+  <text x="18" y="21" font-family="{FONT_MONO}" font-size="8.6" font-weight="500" fill="{t["muted"]}" letter-spacing="1.1">
+    <tspan fill="{t["signal"]}" font-weight="700">{esc(num)}</tspan>  ·  {esc(category)}
+  </text>
+  <text x="{W-18}" y="21" font-family="{FONT_MONO}" font-size="8.6" fill="{t["ink_sec"]}" text-anchor="end">{esc(meta_right)}  <tspan fill="{t["signal"]}" font-weight="700">↗</tspan></text>
+  <line x1="0" y1="31" x2="{W}" y2="31" stroke="{t["rule"]}" stroke-width="1"/>
+
+  <text x="18" y="{title_y}" font-family="{FONT_SANS}" font-size="{15 if compact else 16.5}" font-weight="700" fill="{t["ink"]}" letter-spacing="-0.3">{esc(title)}</text>
+  {''.join(desc_svg)}
+  {spec_block}
+
+  <rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="4" fill="none" stroke="{t["border"]}" stroke-width="1"/>
+</svg>'''
+
+
+# ---------------------------------------------------------------------------
+# MODULE E: Methodology & Technical Capabilities Sheet (900x268)
+# ---------------------------------------------------------------------------
+def build_methodology_svg(t: dict) -> str:
+    W, H = 900, 268
+    stages = [
+        ("01", "Subfinder", "Passive CT & DNS"),
+        ("02", "dnsx", "A / CNAME Resolve"),
+        ("03", "httpx", "Headers & Tech"),
+        ("04", "Naabu", "Rate-Cap 150 pps"),
+        ("05", "wafw00f", "Edge & WAF Map"),
+        ("06", "Katana", "Crawl & OWASP SOP"),
+    ]
+    nw, nh, gap = 128, 44, 16
+    x0, y0 = 26, 34
+    steps_svg = []
+    for i, (num, tool, sub) in enumerate(stages):
+        nx = x0 + i * (nw + gap)
+        steps_svg.append(
+            f'<rect x="{nx}" y="{y0}" width="{nw}" height="{nh}" rx="2" fill="{t["panel"]}" stroke="{t["border"]}" stroke-width="0.9"/>'
+            f'<text x="{nx+10}" y="{y0+18}" font-family="{FONT_MONO}" font-size="8.2" font-weight="700" fill="{t["signal"]}">{num}</text>'
+            f'<text x="{nx+26}" y="{y0+18}" font-family="{FONT_MONO}" font-size="10.8" font-weight="700" fill="{t["ink"]}">{esc(tool)}</text>'
+            f'<text x="{nx+10}" y="{y0+34}" font-family="{FONT_SANS}" font-size="9.2" fill="{t["muted"]}">{esc(sub)}</text>'
+        )
+        if i < len(stages) - 1:
+            ax1 = nx + nw + 2
+            ax2 = nx + nw + gap - 3
+            ay = y0 + nh / 2
+            steps_svg.append(
+                f'<line x1="{ax1}" y1="{ay}" x2="{ax2}" y2="{ay}" stroke="{t["muted"]}" stroke-width="1"/>'
+                f'<polygon points="{ax2-2},{ay-2.5} {ax2+2.5},{ay} {ax2-2},{ay+2.5}" fill="{t["muted"]}"/>'
+            )
+
+    cols = [
+        ("OFFENSIVE & APPSEC", [
+            "Subfinder · dnsx · httpx",
+            "Naabu · Nmap · Nikto",
+            "Gobuster · wafw00f · Katana",
+            "OWASP · PTES · MITRE ATT&CK",
+            "DVWA & TryHackMe AppSec Labs",
+        ]),
+        ("INFRA & CRYPTOGRAPHY", [
+            "Linux (Ubuntu, Kali, WSL)",
+            "TCP/IP · DNS · HTTP Hardening",
+            "Cloudflare Tunnels & Workers",
+            "ECDH P-256 · AES-256-GCM",
+            "scrypt · WebAuthn · TOTP 2FA",
+        ]),
+        ("LANGUAGES & SYSTEMS", [
+            "Python · Java · TypeScript",
+            "JavaScript · C / C++ · SQL",
+            "FastAPI · Node.js · React",
+            "WebRTC · Docker · SQLite",
+            "Git · CodeQL · Bash / POSIX",
+        ]),
+        ("ACTIVE WORK & CREDENTIALS", [
+            "Local LLM Call-Bridge Agent",
+            "Aviation & IT/OT Security",
+            "DeepCytes UK Fellow (DC-311)",
+            "MIT-WPU CSE (9.67 / 10 CGPA)",
+            "5★ HackerRank · AWS AI Phase 2",
+        ]),
+    ]
+    cols_svg = []
+    for ci, (heading, items) in enumerate(cols):
+        cx = 24 + ci * 225
+        cols_svg.append(
+            f'<rect x="{cx}" y="108" width="5" height="5" rx="0.8" fill="{t["signal"]}"/>'
+            f'<text x="{cx+11}" y="113.5" font-family="{FONT_MONO}" font-size="8.8" font-weight="700" fill="{t["ink"]}" letter-spacing="1">{esc(heading)}</text>'
+        )
+        for ri, it in enumerate(items):
+            ry = 140 + ri * 25
+            cols_svg.append(
+                f'<text x="{cx}" y="{ry}" font-family="{FONT_SANS}" font-size="10.6" fill="{t["ink_sec"]}">{esc(it)}</text>'
+            )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Reconnaissance Methodology and Technical Stack">
+  <rect width="{W}" height="{H}" rx="4" fill="{t["bg"]}"/>
+
+  <!-- Upper Band: Passive-First Reconnaissance Workflow -->
+  <text x="26" y="22" font-family="{FONT_MONO}" font-size="8.8" fill="{t["muted"]}" letter-spacing="1">
+    PASSIVE-FIRST RECONNAISSANCE PIPELINE  ·  <tspan fill="{t["ink_sec"]}" font-weight="600">DEEPCYTES CYBER LABS UK (DC-311)</tspan>
+  </text>
+  <text x="874" y="22" font-family="{FONT_MONO}" font-size="8.4" fill="{t["muted"]}" text-anchor="end">35+ SUBDOMAINS MAPPED · AUTHORISED SCOPE</text>
+  {''.join(steps_svg)}
+
+  <line x1="0" y1="92" x2="{W}" y2="92" stroke="{t["rule"]}" stroke-width="1"/>
+  <line x1="225" y1="92" x2="225" y2="{H}" stroke="{t["rule"]}" stroke-width="1"/>
+  <line x1="450" y1="92" x2="450" y2="{H}" stroke="{t["rule"]}" stroke-width="1"/>
+  <line x1="675" y1="92" x2="675" y2="{H}" stroke="{t["rule"]}" stroke-width="1"/>
+  {''.join(cols_svg)}
+
+  <rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="4" fill="none" stroke="{t["border"]}" stroke-width="1"/>
+</svg>'''
+
+
+# ---------------------------------------------------------------------------
+# MODULE F: Field Notes (442x68), Contact Cells (174x44) & Colophon (900x36)
+# ---------------------------------------------------------------------------
+def build_note_card_svg(num: str, date_str: str, title: str, sub: str, t: dict) -> str:
+    W, H = 442, 68
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}">
+  <rect width="{W}" height="{H}" rx="3" fill="{t["bg"]}"/>
+  <text x="16" y="19" font-family="{FONT_MONO}" font-size="8.2" fill="{t["muted"]}" letter-spacing="1">
+    <tspan fill="{t["signal"]}" font-weight="700">{esc(num)}</tspan>  ·  {esc(date_str)}
+  </text>
+  <text x="{W-16}" y="19" font-family="{FONT_MONO}" font-size="8.2" fill="{t["muted"]}" text-anchor="end">READ <tspan fill="{t["signal"]}" font-weight="700">↗</tspan></text>
+  <text x="16" y="39" font-family="{FONT_SANS}" font-size="12" font-weight="600" fill="{t["ink"]}">{esc(title)}</text>
+  <text x="16" y="55" font-family="{FONT_SANS}" font-size="10.8" fill="{t["muted"]}">{esc(sub)}</text>
+  <rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="3" fill="none" stroke="{t["border"]}" stroke-width="1"/>
+</svg>'''
+
+
+def build_contact_btn_svg(label: str, sub: str, t: dict) -> str:
+    W, H = 174, 44
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">
+  <rect width="{W}" height="{H}" rx="3" fill="{t["bg"]}"/>
+  <text x="14" y="19" font-family="{FONT_MONO}" font-size="9.2" font-weight="700" fill="{t["ink"]}" letter-spacing="0.9">{esc(label)}</text>
+  <text x="{W-13}" y="19" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t["signal"]}" text-anchor="end">↗</text>
+  <text x="14" y="34" font-family="{FONT_MONO}" font-size="8" fill="{t["muted"]}">{esc(sub)}</text>
+  <rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="3" fill="none" stroke="{t["border"]}" stroke-width="1"/>
+</svg>'''
+
+
+def build_colophon_svg(t: dict) -> str:
+    W, H = 900, 36
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Colophon">
+  <line x1="0" y1="6" x2="{W}" y2="6" stroke="{t["rule"]}" stroke-width="1"/>
+  <text x="450" y="25" font-family="{FONT_MONO}" font-size="8.6" fill="{t["muted"]}" text-anchor="middle" letter-spacing="1.2">
+    SARTHAK SUHAS DEODHAR  <tspan fill="{t["signal"]}">·</tspan>  PUNE, INDIA  <tspan fill="{t["signal"]}">·</tspan>  ALL SECURITY RESEARCH CONDUCTED STRICTLY WITHIN AUTHORISED SCOPE
   </text>
 </svg>'''
 
@@ -1474,8 +988,8 @@ def write_svg(name: str, content: str):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate animated cybersecurity GitHub profile SVGs.")
-    parser.add_argument("--offline", action="store_true", help="Use cached GitHub JSON instead of querying live APIs.")
+    parser = argparse.ArgumentParser(description="Generate dual-theme editorial GitHub profile SVGs.")
+    parser.add_argument("--offline", action="store_true", help="Use cached stats JSON instead of live API calls.")
     args = parser.parse_args()
 
     os.makedirs(ASSETS_DIR, exist_ok=True)
@@ -1490,116 +1004,117 @@ def main():
             return f"{lang} · {info['pushed']}"
         return fallback
 
-    # Core dynamic HUD modules
-    write_svg("hero-identity.svg", build_hero_svg(stats))
-    write_svg("security-posture.svg", build_security_posture_svg(stats))
-    write_svg("recon-pipeline.svg", build_recon_svg())
-    write_svg("metrics-telemetry.svg", build_metrics_svg(stats))
-    write_svg("tech-arsenal.svg", build_arsenal_svg())
-
-    # Section dividers
-    write_svg("divider-ops.svg", build_divider_svg("01", "DEPLOYED SYSTEMS & SECURITY BUILDS", "CLICK ANY DOSSIER CARD TO INSPECT", "#FF3358"))
-    write_svg("divider-arsenal.svg", build_divider_svg("02", "CYBER ARSENAL & CAPABILITIES", "OFFENSIVE · NETWORKS · ENGINEERING", "#A78BFA"))
-    write_svg("divider-notes.svg", build_divider_svg("03", "FIELD NOTES & SECURITY WRITEUPS", "PUBLISHED @ SARTHAKDEODHAR.IN", "#38BDF8"))
-    write_svg("divider-comms.svg", build_divider_svg("04", "DIRECT COMMS & DISCOVERY CHANNELS", "OPEN TO CYBERSECURITY INTERNSHIPS", "#39D353"))
-
-    # Project Dossier Cards (6 flagship + 2 compact, live-enriched with repo pushedAt dates & custom emblems)
     projects = [
         (
-            "card-vanillawarp.svg", "OP-01", "ZERO-TRUST P2P", "VanillaWarp",
+            "card-vanillawarp", "01", "ZERO-TRUST P2P", "VanillaWarp",
             [
-                "Browser-to-browser encrypted file & folder transfer over WebRTC",
-                "with ephemeral ECDH P-256, 8-word SAS verification & Java signaling.",
+                "Browser-to-browser encrypted file & folder transfer over WebRTC with",
+                "ephemeral ECDH P-256, 8-word SAS verification & Java signaling.",
             ],
-            ["WebRTC", "ECDH + AES-GCM", "Java", "CodeQL"], "#FF3358",
-            repo_right("VanillaWarp-Peer2PeerFileTransfer", "JavaScript · Java"), "warp", False,
+            "WebRTC · ECDH P-256 · AES-GCM · Java · CodeQL",
+            repo_right("VanillaWarp-Peer2PeerFileTransfer", "JavaScript · Java"), False,
         ),
         (
-            "card-ghost.svg", "OP-02", "STEGANOGRAPHY", "Project Ghost",
+            "card-ghost", "02", "CRYPTOGRAPHY & STEGANOGRAPHY", "Project Ghost",
             [
-                "Modular Python desktop & CLI steganography engine hiding",
-                "authenticated AES-256-GCM + scrypt encrypted payloads in PNGs.",
+                "Desktop and CLI image steganography tool concealing scrypt-derived,",
+                "AES-256-GCM authenticated payloads inside lossless PNG bitplanes.",
             ],
-            ["Python", "AES-256-GCM", "scrypt", "PNG LSB"], "#A78BFA",
-            repo_right("Project-Ghost", "Python"), "ghost", False,
+            "Python · AES-256-GCM · scrypt KDF · Pillow · CLI/GUI",
+            repo_right("Project-Ghost", "Python"), False,
         ),
         (
-            "card-dotcalm.svg", "OP-03", "ZERO-PORT CLOUD", "DOTCALM Self-Hosted Cloud",
+            "card-dotcalm", "03", "DEFENSE-IN-DEPTH INFRA", "DOTCALM Self-Hosted Cloud",
             [
-                "Defense-in-depth Ubuntu cloud behind Cloudflare Tunnel (0 open",
-                "ports) with WebAuthn passkeys, TOTP 2FA, ClamAV & Telegram alerts.",
+                "Hardened Ubuntu personal cloud behind Cloudflare Tunnel (0 inbound",
+                "ports) with WebAuthn passkeys, TOTP 2FA, ClamAV & audit alerts.",
             ],
-            ["CF Tunnel", "WebAuthn", "ClamAV", "Node / SQLite"], "#38BDF8",
-            "Live Infra · Case Study", "dotcalm", False,
+            "Cloudflare Tunnel · WebAuthn · TOTP · ClamAV · Node",
+            "Case Study · Live Infra", False,
         ),
         (
-            "card-citadel.svg", "OP-04", "OFFLINE MESH · GSC '26", "Project Citadel",
+            "card-citadel", "04", "OFFLINE-FIRST RESILIENCE", "Project Citadel",
             [
-                "Offline-first disaster response & crisis coordination platform with",
-                "in-browser triage fallback, local Gemma inference & Firestore RBAC.",
+                "Disaster-response coordination platform with an in-browser offline",
+                "triage fallback, local Gemma inference & Firestore RBAC rules.",
             ],
-            ["TypeScript", "React", "Gemma Local", "Firebase"], "#39D353",
-            repo_right("Project-Citadel", "TypeScript"), "citadel", False,
+            "TypeScript · React · Local Gemma · Offline Mesh · Firebase",
+            repo_right("Project-Citadel", "TypeScript"), False,
         ),
         (
-            "card-osworkbench.svg", "OP-05", "SYSTEMS LAB · DEMO", "OS Lab Workbench",
+            "card-osworkbench", "05", "OPERATING SYSTEMS", "OS Lab Workbench",
             [
-                "Interactive browser simulator for CPU scheduling Gantt charts,",
-                "Page Replacement (Belady's Anomaly) & a virtual POSIX shell.",
+                "Interactive browser workbench visualizing CPU scheduling Gantt",
+                "charts, page replacement (Belady's Anomaly) & a virtual POSIX shell.",
             ],
-            ["JavaScript", "OS Internals", "POSIX Shell", "GH Pages"], "#F59E0B",
-            repo_right("os-workbench", "JavaScript"), "os", False,
+            "JavaScript · CPU Scheduling · Memory Paging · POSIX Shell",
+            "Live Demo · GH Pages", False,
         ),
         (
-            "card-traffic.svg", "OP-06", "RL ENV · OPENENV", "Indian Traffic Signal Control",
+            "card-traffic", "06", "REINFORCEMENT LEARNING", "Indian Traffic Signal Control",
             [
-                "Reinforcement learning environment modeling a chaotic 4-way Indian",
-                "intersection with monsoons, potholes, ambulances & red-light runners.",
+                "OpenEnv reinforcement-learning simulation modeling a chaotic 4-way",
+                "Indian intersection with monsoons, ambulances & potholes.",
             ],
-            ["Python", "PyTorch", "FastAPI", "Docker"], "#22D3EE",
-            repo_right("traffic-signal-control", "Python"), "traffic", False,
+            "Python · PyTorch · OpenEnv · FastAPI · Docker",
+            repo_right("traffic-signal-control", "Python"), False,
         ),
         (
-            "card-algo.svg", "OP-07", "IBM HACKATHON", "Algorithmic Debugging Coach",
-            ["Microservices code analyzer flagging bugs & optimal refactors."],
-            ["Python", "Docker", "watsonx.ai"], "#F59E0B",
-            repo_right("Algorithmic-Debugging-Efficiency-Coach", "Python"), "algo", True,
+            "card-algo", "07", "IBM HACKATHON", "Algorithmic Debugging Coach",
+            ["Microservices code analyzer flagging bugs & complexity bottlenecks."],
+            "Python · Docker · IBM watsonx.ai",
+            repo_right("Algorithmic-Debugging-Efficiency-Coach", "Python"), True,
         ),
         (
-            "card-docintel.svg", "OP-08", "OFFLINE PRIVACY AI", "Document Intelligence System",
-            ["100% offline desktop tool querying PDFs & CSV/Excel in English."],
-            ["Python", "Pandas", "Zero Cloud"], "#39D353",
-            repo_right("Document-Intelligence-System", "Python"), "docintel", True,
+            "card-docintel", "08", "OFFLINE PRIVACY AI", "Document Intelligence System",
+            ["Fully offline desktop tool querying PDFs & spreadsheets in English."],
+            "Python · Pandas · Zero Cloud",
+            repo_right("Document-Intelligence-System", "Python"), True,
         ),
     ]
-    for fn, op, cat, title, lines, tags, acc, meta_r, icon_k, compact in projects:
-        write_svg(fn, build_project_card_svg(op, cat, title, lines, tags, acc, meta_r, icon_k, compact=compact))
 
-    # Field Notes
     notes = [
-        ("card-note-1.svg", "01", "DEC 2026", "Hardening sarthakdeodhar.in on Cloudflare Workers", "Zero-third-party contact pipeline, Email Service & Turnstile", "#38BDF8"),
-        ("card-note-2.svg", "02", "DEC 2026", "Securing Airport & Aviation Ground Systems", "IT/OT boundaries, ADS-B trust & attack surface discipline", "#FF3358"),
-        ("card-note-3.svg", "03", "DEC 2026", "Why XOR Isn't Enough: Upgrading Project Ghost", "Migrating PNG steganography to AES-256-GCM + scrypt", "#A78BFA"),
-        ("card-note-4.svg", "04", "NOV 2026", "Defense-in-Depth Behind Cloudflare Tunnels", "Hardening a self-hosted home cloud with 0 inbound ports", "#39D353"),
-        ("card-note-5.svg", "05", "AUG 2026", "Passive Recon Without Tripping Rate Limits", "Attack-surface mapping & -rate 150 discipline at DeepCytes", "#F59E0B"),
-        ("card-note-6.svg", "06", "JUL 2026", "Web App Security Testing SOP (OWASP & MITRE)", "Pre-engagement to reporting aligned with PTES & ATT&CK", "#22D3EE"),
+        ("note-1", "01", "DEC 2026", "Hardening sarthakdeodhar.in on Cloudflare Workers", "Zero-third-party contact pipeline, Email Service & Turnstile"),
+        ("note-2", "02", "DEC 2026", "Securing Airport & Aviation Ground Systems", "IT/OT boundaries, ADS-B trust & attack surface discipline"),
+        ("note-3", "03", "DEC 2026", "Why XOR Isn't Enough: Upgrading Project Ghost", "Migrating PNG steganography to AES-256-GCM + scrypt"),
+        ("note-4", "04", "NOV 2026", "Defense-in-Depth Behind Cloudflare Tunnels", "Hardening a self-hosted personal cloud with 0 inbound ports"),
+        ("note-5", "05", "AUG 2026", "Passive Recon Without Tripping Rate Limits", "Attack-surface mapping & 150 pps discipline at DeepCytes UK"),
+        ("note-6", "06", "JUL 2026", "Web App Security Testing SOP (OWASP & MITRE)", "Pre-engagement to reporting aligned with PTES & ATT&CK"),
     ]
-    for fn, num, dstr, t1, t2, acc in notes:
-        write_svg(fn, build_note_card_svg(num, dstr, t1, t2, acc))
 
-    # Comms Buttons + Animated Signal Footer
-    comms = [
-        ("btn-portfolio.svg", "PORTFOLIO", "sarthakdeodhar.in", "#FF3358"),
-        ("btn-linkedin.svg", "LINKEDIN", "/in/sarthak-deodhar", "#38BDF8"),
-        ("btn-hackerrank.svg", "HACKERRANK", "5★ C++ & Problem Solving", "#39D353"),
-        ("btn-security.svg", "SECURITY.TXT", "/.well-known/security.txt", "#A78BFA"),
-        ("btn-email.svg", "DIRECT PING", "ping@sarthakdeodhar.in", "#F59E0B"),
+    contacts = [
+        ("btn-portfolio", "PORTFOLIO", "sarthakdeodhar.in"),
+        ("btn-linkedin", "LINKEDIN", "/in/sarthak-deodhar"),
+        ("btn-hackerrank", "HACKERRANK", "5★ C++ & Problem Solving"),
+        ("btn-security", "SECURITY.TXT", "/.well-known/security.txt"),
+        ("btn-email", "EMAIL", "ping@sarthakdeodhar.in"),
     ]
-    for fn, lbl, sub, acc in comms:
-        write_svg(fn, build_comms_btn_svg(lbl, sub, acc))
 
-    write_svg("footer-signal.svg", build_footer_svg())
-    print(f"Generated all 29 SVGs cleanly in {ASSETS_DIR} (synced {stats['updated_utc']}, domain audit HTTP {stats['security_audit']['status']})")
+    count = 0
+    for mode, t in THEMES.items():
+        suf = f"-{mode}.svg"
+        write_svg(f"hero{suf}", build_hero_svg(stats, t))
+        write_svg(f"telemetry{suf}", build_telemetry_svg(stats, t))
+        write_svg(f"methodology{suf}", build_methodology_svg(t))
+        write_svg(f"colophon{suf}", build_colophon_svg(t))
+        write_svg(f"section-work{suf}", build_section_svg("02", "SELECTED SYSTEMS & SECURITY ENGINEERING", "CLICK ANY PLATE TO INSPECT", t))
+        write_svg(f"section-stack{suf}", build_section_svg("03", "RECONNAISSANCE METHODOLOGY & TECHNICAL STACK", "OWASP · PTES · MITRE ATT&CK", t))
+        write_svg(f"section-notes{suf}", build_section_svg("04", "FIELD NOTES & SECURITY WRITEUPS", "SARTHAKDEODHAR.IN/BLOG", t))
+        count += 7
+
+        for slug, num, cat, title, lines, spec, meta_r, compact in projects:
+            write_svg(f"{slug}{suf}", build_project_card_svg(num, cat, title, lines, spec, meta_r, t, compact=compact))
+            count += 1
+
+        for slug, num, dstr, title, sub in notes:
+            write_svg(f"{slug}{suf}", build_note_card_svg(num, dstr, title, sub, t))
+            count += 1
+
+        for slug, lbl, sub in contacts:
+            write_svg(f"{slug}{suf}", build_contact_btn_svg(lbl, sub, t))
+            count += 1
+
+    print(f"Generated {count} dual-theme SVGs cleanly in {ASSETS_DIR} (synced {stats['updated_utc']}, domain audit HTTP {stats['security_audit']['status']})")
 
 
 if __name__ == "__main__":

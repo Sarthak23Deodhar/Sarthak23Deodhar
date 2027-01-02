@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="36" viewBox="0 0 900 36" role="img" aria-label="RECONNAISSANCE METHODOLOGY &amp; TECHNICAL STACK">
+  <line x1="0" y1="4" x2="900" y2="4" stroke="#25272E" stroke-width="1"/>
+  <rect x="0" y="4" width="28" height="2" fill="#E63B1F"/>
+  <text x="2" y="26" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#ECEAE4" letter-spacing="1.6">
+    <tspan fill="#E63B1F" font-weight="700">03</tspan>  /  RECONNAISSANCE METHODOLOGY &amp; TECHNICAL STACK
+  </text>
+  <text x="898" y="26" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" fill="#6A6862" text-anchor="end" letter-spacing="1">OWASP · PTES · MITRE ATT&amp;CK</text>
+</svg>

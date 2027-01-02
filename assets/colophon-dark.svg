@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="36" viewBox="0 0 900 36" role="img" aria-label="Colophon">
+  <line x1="0" y1="6" x2="900" y2="6" stroke="#1E2026" stroke-width="1"/>
+  <text x="450" y="25" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" fill="#6A6862" text-anchor="middle" letter-spacing="1.2">
+    SARTHAK SUHAS DEODHAR  <tspan fill="#E63B1F">·</tspan>  PUNE, INDIA  <tspan fill="#E63B1F">·</tspan>  ALL SECURITY RESEARCH CONDUCTED STRICTLY WITHIN AUTHORISED SCOPE
+  </text>
+</svg>

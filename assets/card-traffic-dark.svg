@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="442" height="146" viewBox="0 0 442 146" role="img" aria-label="Indian Traffic Signal Control">
+  <rect width="442" height="146" rx="4" fill="#0F1013"/>
+  <text x="18" y="21" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" font-weight="500" fill="#6A6862" letter-spacing="1.1">
+    <tspan fill="#E63B1F" font-weight="700">06</tspan>  ·  REINFORCEMENT LEARNING
+  </text>
+  <text x="424" y="21" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" fill="#A2A098" text-anchor="end">Python · DEC &#x27;26  <tspan fill="#E63B1F" font-weight="700">↗</tspan></text>
+  <line x1="0" y1="31" x2="442" y2="31" stroke="#1E2026" stroke-width="1"/>
+
+  <text x="18" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#ECEAE4" letter-spacing="-0.3">Indian Traffic Signal Control</text>
+  <text x="18" y="77.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.3" fill="#A2A098">OpenEnv reinforcement-learning simulation modeling a chaotic 4-way</text><text x="18" y="94.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.3" fill="#A2A098">Indian intersection with monsoons, ambulances &amp; potholes.</text>
+  <line x1="0" y1="114" x2="442" y2="114" stroke="#1E2026" stroke-width="1"/><text x="18" y="133" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" fill="#A2A098"><tspan fill="#6A6862" font-weight="600">SPEC</tspan>   Python · PyTorch · OpenEnv · FastAPI · Docker</text>
+
+  <rect x="0.5" y="0.5" width="441" height="145" rx="4" fill="none" stroke="#25272E" stroke-width="1"/>
+</svg>

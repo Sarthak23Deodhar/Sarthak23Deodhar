@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="44" viewBox="0 0 174 44" role="img" aria-label="EMAIL">
+  <rect width="174" height="44" rx="3" fill="#F4F2EC"/>
+  <text x="14" y="19" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#101114" letter-spacing="0.9">EMAIL</text>
+  <text x="161" y="19" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#D93218" text-anchor="end">↗</text>
+  <text x="14" y="34" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#78766E">ping@sarthakdeodhar.in</text>
+  <rect x="0.5" y="0.5" width="173" height="43" rx="3" fill="none" stroke="#CFCBC0" stroke-width="1"/>
+</svg>

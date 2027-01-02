@@ -2,11 +2,11 @@
 CI & local validation gate for Sarthak23Deodhar's profile repository.
 
 Checks:
-1. Every SVG referenced in README.md exists on disk.
+1. Every SVG referenced via src="..." or srcset="..." in README.md exists on disk.
 2. Every SVG in assets/ is valid well-formed XML with <svg> root.
-3. No forbidden <script> tags, external @import rules, or external image hrefs
-   (which GitHub's Camo proxy strips or blocks).
-4. Every SVG stays lean (< 250 KB) for instant GitHub rendering.
+3. No forbidden <script> tags, external @import rules, or external <image> hrefs
+   (blocked inside GitHub <img> / Camo proxy).
+4. Every SVG stays lean (< 250 KB) and zero orphan SVGs exist in assets/.
 """
 
 import os
@@ -26,7 +26,7 @@ def main() -> int:
     with open(README, "r", encoding="utf-8") as f:
         readme_text = f.read()
 
-    refs = sorted(set(re.findall(r'src="(assets/[^"]+\.svg)"', readme_text)))
+    refs = sorted(set(re.findall(r'(?:src|srcset)="(assets/[^"]+\.svg)"', readme_text)))
     if not refs:
         errors.append("README.md references zero SVG assets.")
 
@@ -59,7 +59,6 @@ def main() -> int:
         except ET.ParseError as exc:
             errors.append(f"{fn} XML parse error: {exc}")
 
-    # Check for orphaned SVGs not referenced in README
     ref_basenames = {os.path.basename(r) for r in refs}
     orphans = [f for f in svg_files if f not in ref_basenames]
     if orphans:
@@ -71,7 +70,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"PROFILE VALIDATION PASSED: {len(svg_files)}/{len(refs)} SVGs valid, zero forbidden elements, all under {MAX_BYTES // 1000} KB.")
+    print(f"PROFILE VALIDATION PASSED: {len(svg_files)}/{len(refs)} dual-theme SVGs valid, zero forbidden elements, all under {MAX_BYTES // 1000} KB.")
     return 0
 
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="442" height="68" viewBox="0 0 442 68" role="img" aria-label="Passive Recon Without Tripping Rate Limits">
+  <rect width="442" height="68" rx="3" fill="#F4F2EC"/>
+  <text x="16" y="19" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#78766E" letter-spacing="1">
+    <tspan fill="#D93218" font-weight="700">05</tspan>  ·  AUG 2026
+  </text>
+  <text x="426" y="19" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.2" fill="#78766E" text-anchor="end">READ <tspan fill="#D93218" font-weight="700">↗</tspan></text>
+  <text x="16" y="39" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#101114">Passive Recon Without Tripping Rate Limits</text>
+  <text x="16" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.8" fill="#78766E">Attack-surface mapping &amp; 150 pps discipline at DeepCytes UK</text>
+  <rect x="0.5" y="0.5" width="441" height="67" rx="3" fill="none" stroke="#CFCBC0" stroke-width="1"/>
+</svg>
